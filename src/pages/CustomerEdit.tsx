@@ -1,11 +1,11 @@
-import React from "react";
+
 import { useTranslation } from "react-i18next";
 import useFetch from "../hook/useFetch";
 import { useParams } from "react-router-dom";
-import EditCustomer from "../components/edit/editCustomer/EditCustomer";
+import EditCustomer from "../component/edit/editCustomer/EditCustomer";
 import { IcustomersTable } from "../interfaces/Itable";
 import { customers } from "../constants/tables";
-import LoadingSpinner from "../components/UI/loadingSpinner/LoadingSpinner";
+import LoadingSpinner from "../component/Admin/UI/loadingSpinner/LoadingSpinner"; 
 const url =
   "https://admin-panel-79c71-default-rtdb.europe-west1.firebasedatabase.app/customers";
 function CustomerEdit() {

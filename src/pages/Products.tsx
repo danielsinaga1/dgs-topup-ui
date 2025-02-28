@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from "react";
+import React, { useState } from "react";
 import { useTranslation } from "react-i18next";
 import useFetch from "../hook/useFetch";
 
@@ -8,6 +8,7 @@ import { products, productsHeader } from "../constants/tables";
 
 
 import LoadingSpinner from "../component/UI/loadingSpinner/LoadingSpinner";
+import Dropdown from "../component/UI/dropdown/Dropdown";
 
 const url =
   "https://admin-panel-79c71-default-rtdb.europe-west1.firebasedatabase.app/products.json";
@@ -83,10 +84,10 @@ function Products() {
   return (
     <section>
       <h2 className="title">{t("products")}</h2>
-      {/* <Dropdown
+      <Dropdown
         dropdownData={dropdownOptions}
         onChange={selectedChangeHandler}
-      /> */}
+      />
       {productsTable}
     </section>
   );

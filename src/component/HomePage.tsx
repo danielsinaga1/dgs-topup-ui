@@ -1,4 +1,3 @@
-import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { HeaderMenu } from './HomePage/Header/HeaderMenu';
 import { Footer } from './HomePage/Footer/Footer';

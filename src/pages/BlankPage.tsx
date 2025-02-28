@@ -1,4 +1,3 @@
-import React from "react";
 
 function BlankPage() {
   return <div>BlankPage</div>;

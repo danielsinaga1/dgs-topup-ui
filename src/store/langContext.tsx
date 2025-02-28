@@ -1,4 +1,4 @@
-import React, { useEffect, createContext, ReactNode, FC } from "react";
+import { useEffect, createContext, ReactNode, FC } from "react";
 import { useLocalStorage } from "usehooks-ts";
 import i18n from "../locale";
 

@@ -1,5 +1,4 @@
-import React, { createContext, useContext, useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import React, { createContext, useContext, useState } from "react";
 
 interface LoginContextType {
   isLoggedIn: boolean;
@@ -9,7 +8,7 @@ interface LoginContextType {
 }
 
 const LoginContext = createContext<LoginContextType | null>(null);
-const API_BASE_URL = 'http://localhost:8000';
+
 
 export const useLogin = () => {
   const context = useContext(LoginContext);

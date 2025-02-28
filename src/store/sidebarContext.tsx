@@ -1,4 +1,4 @@
-import React, { useState, createContext, ReactNode, FC } from "react";
+import { useState, createContext, ReactNode, FC } from "react";
 
 // Define the shape of the context object
 interface SidebarContextType {

@@ -1,11 +1,13 @@
-import React from "react";
+
 import { useTranslation } from "react-i18next";
 import useFetch from "../hook/useFetch";
 import { useParams } from "react-router-dom";
-import EditProduct from "../components/edit/editProduct/EditProduct";
+
 import { IProductsTable } from "../interfaces/Itable";
 import { products } from "../constants/tables";
-import LoadingSpinner from "../components/UI/loadingSpinner/LoadingSpinner";
+
+import EditProduct from "../component/edit/editProduct/EditProduct";
+import LoadingSpinner from "../component/Admin/UI/loadingSpinner/LoadingSpinner";
 
 const url =
   "https://admin-panel-79c71-default-rtdb.europe-west1.firebasedatabase.app/products";

@@ -1,4 +1,4 @@
-import React, {
+import {
   useState,
   useEffect,
   useRef,
@@ -7,7 +7,7 @@ import React, {
 } from "react";
 import { Icon } from "@iconify/react";
 import { useOnClickOutside } from "usehooks-ts";
-import LangContext from "../../../../store/langContext";
+import LangContext from "../../../../../store/langContext";
 
 import classes from "./LangBox.module.scss";
 

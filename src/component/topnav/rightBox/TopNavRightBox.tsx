@@ -1,4 +1,3 @@
-import React from "react";
 import ThemeBox from "./themeBox/ThemeBox";
 import LangBox from "./langBox/LangBox";
 import Profile from "./profile/Profile";

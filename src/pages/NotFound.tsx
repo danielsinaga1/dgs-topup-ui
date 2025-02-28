@@ -1,9 +1,9 @@
-import React, { useContext } from "react";
+import { useContext } from "react";
 import { Link } from "react-router-dom";
-import Button from "../components/UI/button/Button";
+import Button from "../component/UI/button/Button"; 
 import { useTranslation } from "react-i18next";
 import langContextObj from "../store/langContext";
-
+import notFoundImage from "../assets/images/error 404 not found website_1.webp";
 function NotFound() {
   const { t } = useTranslation();
   const langCtx = useContext(langContextObj);
@@ -26,13 +26,8 @@ function NotFound() {
         <Button>{t("backToHome")}</Button>
       </Link>
       <div className="notFound__img">
-        <img
-          src={
-            require("../assets/images/Oops 404 Error with a broken robot-cuate.svg")
-              .default
-          }
-          alt="404 page"
-        />
+        <img src={notFoundImage} alt="404 page" />
+        
       </div>
     </div>
   );
