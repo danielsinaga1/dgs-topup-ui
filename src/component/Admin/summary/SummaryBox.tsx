@@ -1,6 +1,6 @@
 import React from "react";
 import { useTranslation } from "react-i18next";
-import { IsummData as Props } from "../../interfaces/IsummData";
+import { IsummData as Props } from "../../../interfaces/IsummData";
 import { Icon } from "@iconify/react";
 import Card from "../../UI/card/Card";
 import classes from "./SummaryBox.module.scss";

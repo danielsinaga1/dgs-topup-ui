@@ -6,6 +6,8 @@ interface Props {
   type?: "button" | "submit";
   onClick?: (e: React.MouseEvent<HTMLElement>) => void;
   outline?: boolean;
+  children: React.ReactNode;
+
 }
 const Button: React.FC<Props> = (props) => {
   return (

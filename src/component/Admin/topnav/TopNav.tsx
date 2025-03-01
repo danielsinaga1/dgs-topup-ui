@@ -1,9 +1,9 @@
-import React, { useContext } from "react";
+import  { useContext } from "react";
 import { Icon } from "@iconify/react";
 import { useWindowSize } from "usehooks-ts";
 import SearchBox from "./searchBox/SearchBox";
 import TopNavRightBox from "./rightBox/TopNavRightBox";
-import SidebarContext from "../../store/sidebarContext";
+import SidebarContext from "../../../store/sidebarContext";
 
 import classes from "./TopNav.module.scss";
 

@@ -1,4 +1,4 @@
-import React, { useEffect, createContext, ReactNode, FC, useContext } from "react";
+import { useEffect, createContext, ReactNode, FC, useContext } from "react";
 import { useLocalStorage } from "usehooks-ts";
 
 type ThemeContextType = {

@@ -1,5 +1,5 @@
-import React, { useContext } from "react";
-import ThemeContext from "../../../../store/themeContext";
+import { useContext } from "react";
+import ThemeContext from "../../../../../store/themeContext";
 import classes from "./ThemeBox.module.scss";
 
 function ThemeBox() {

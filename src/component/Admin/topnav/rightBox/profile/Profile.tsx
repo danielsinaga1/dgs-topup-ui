@@ -1,4 +1,4 @@
-import { images } from "../../../../constants";
+import { images } from "../../../../../constants";
 import classes from "./Profile.module.scss";
 import { useTranslation } from "react-i18next";
 

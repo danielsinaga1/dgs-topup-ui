@@ -1,13 +1,11 @@
-import React, { useState } from "react";
 import { faker } from "@faker-js/faker";
-
 import { useTranslation } from "react-i18next";
 import LineChart from "./LineChart";
 import BarChart from "./BarChart";
 import classes from "./Chart.module.scss";
 import data from "../../../constants/data";
 import Card from "../../UI/card/Card";
-
+import {  useState } from 'react';
 const SaleChart = () => {
   const { t } = useTranslation();
   const labels = data.revenueByMonths.labels.map((month) => t(month));
