@@ -1,0 +1,146 @@
+.accordion_payment_container {
+    margin-bottom: 2rem;
+  }
+  
+  .payment_accordion {
+    margin-bottom: 1rem;
+    
+    &:last-child {
+      margin-bottom: 0;
+    }
+  }
+  
+  .payment_card {
+    border: 1px solid #e2e8f0;
+    border-radius: 0.5rem;
+    overflow: hidden;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  }
+  
+  .card_header {
+    padding: 0;
+    background-color: #f8fafc;
+    border-bottom: 1px solid #e2e8f0;
+  }
+  
+  .accordion_header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1rem 1.5rem;
+    font-weight: 600;
+    color: #4a5568;
+    cursor: pointer;
+    
+    &:hover {
+      background-color: #f1f5f9;
+    }
+    
+    .toggle_icon {
+      transition: transform 0.2s ease;
+      
+      .payment_accordion[aria-expanded="true"] & {
+        transform: rotate(180deg);
+      }
+    }
+  }
+  
+  .card_body {
+    padding: 1.5rem;
+  }
+  
+  .method_item {
+    background-color: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 0.375rem;
+    padding: 1rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    
+    &:hover {
+      background-color: #f8fafc;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+    }
+    
+    &.selected {
+      border-color: #3490dc;
+      box-shadow: 0 0 0 1px #3490dc;
+      
+      .method_name {
+        color: #3490dc;
+        font-weight: 600;
+      }
+    }
+    
+    &.disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      
+      &:hover {
+        transform: none;
+        box-shadow: none;
+      }
+    }
+  }
+  
+  .method_content {
+    display: flex;
+    align-items: center;
+  }
+  
+  .method_icon {
+    margin-right: 1rem;
+  }
+  
+  .method_image {
+    width: 50px;
+    height: 50px;
+    object-fit: contain;
+    border-radius: 0.25rem;
+  }
+  
+  .method_name {
+    font-size: 0.95rem;
+  }
+  
+  .card_footer {
+    padding: 1rem 1.5rem;
+    background-color: #f8fafc;
+    border-top: 1px solid #e2e8f0;
+  }
+  
+  .methods_preview {
+    display: flex;
+    flex-wrap: wrap;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    gap: 1rem;
+  }
+  
+  .method_preview_item {
+    display: flex;
+    align-items: center;
+    margin-bottom: 0.5rem;
+  }
+  
+  .preview_image {
+    width: 32px;
+    height: 32px;
+    object-fit: contain;
+    margin-right: 0.5rem;
+    border-radius: 0.25rem;
+  }
+  
+  .preview_name {
+    font-size: 0.875rem;
+    color: #4a5568;
+  }
+  
+  .more_methods {
+    display: flex;
+    align-items: center;
+    font-size: 0.875rem;
+    color: #718096;
+  }

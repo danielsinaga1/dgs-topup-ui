@@ -1,0 +1,29 @@
+.form-section-container {
+    margin-bottom: 20px;
+  }
+  
+  .form-section-header {
+    margin-bottom: 10px;
+  }
+  
+  .form-section-title {
+    font-size: 18px;
+    font-weight: bold;
+  }
+  
+  .form-section-body {
+    display: flex;
+    flex-direction: column;
+  }
+  
+  .input-container input {
+    padding: 8px;
+    margin-top: 5px;
+    border-radius: 5px;
+    border: 1px solid #ccc;
+  }
+  
+  .input-container input:focus {
+    border-color: #007bff;
+  }
+  

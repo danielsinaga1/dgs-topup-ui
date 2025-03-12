@@ -1,0 +1,61 @@
+.nominal_option {
+    margin-top: 1rem;
+    
+    &.disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+  
+    .list_group {
+      position: relative;
+      
+      input[type="radio"] {
+        position: absolute;
+        opacity: 0;
+        width: 0;
+        height: 0;
+        
+        &:checked + .list_group_item {
+          border: 2px solid #3490dc;
+          background-color: rgba(52, 144, 220, 0.05);
+        }
+        
+        &:focus + .list_group_item {
+          box-shadow: 0 0 0 2px rgba(52, 144, 220, 0.25);
+        }
+      }
+      
+      .list_group_item {
+        display: block;
+        padding: 1rem;
+        border: 1px solid #dee2e6;
+        border-radius: 0.25rem;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        
+        &:hover {
+          background-color: #f8f9fa;
+        }
+        
+        &.selected {
+          font-weight: bold;
+        }
+      }
+      
+      .nominal_row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        
+        .name_prod {
+          font-size: 0.95rem;
+        }
+        
+        .nominal_price {
+          font-size: 1rem;
+          font-weight: 500;
+          color: #3490dc;
+        }
+      }
+    }
+  }
