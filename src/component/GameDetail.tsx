@@ -1,365 +1,446 @@
-import { useState } from "react";
+import React, { useReducer, useMemo, useCallback, useRef } from "react";
 import { useParams } from "react-router-dom";
-import bannerML from "../assets/img/ml-banner.jpg";
-import bannerFF from "../assets/img/ff-banner.jpg";
-import bannerPUBG from "../assets/img/pubgm-banner.jpg";
-import bannerValorant from "../assets/img/valorant-card.png";
-import bannerGrowtopia from "../assets/img/growtopia-card.png";
+import { useTranslation } from "react-i18next";
 import { HeaderMenu } from "./HomePage/Header/HeaderMenu";
 import { Footer } from "./HomePage/Footer/Footer";
-import Accordion from 'react-bootstrap/Accordion';
-import { Card } from "react-bootstrap";
+import { gameData, simplifiedPaymentMethods, paymentMethods } from './data';
+import AccordionPaymentOptions from './Admin/UI/Accordion/AccordionPaymentOptions';
+import PaymentMethodItem from './Admin/UI/ReusableComponents/PaymentMethodItem';
+import NominalOption from './Admin/UI/ReusableComponents/NominalOption';
+import FormSection from './Admin/UI/ReusableComponents/FormSection';
+import InputField from './Admin/UI/ReusableComponents/InputField';
+import classes from './GameDetail.module.scss';
 
-// Move this data to a separate file
-const gameData = [
-  {
-    id: "1",
-    name: "Valorant",
-    imgSrc: bannerValorant,
-    link: "topup-pages/gi.html",
-    description: "First-person tactical shooter game.",
-    nominalOptions: [
-      { id: "086", diamonds: 86, price: 20000 },
-      { id: "172", diamonds: 172, price: 40000 },
-      { id: "257", diamonds: 257, price: 60000 },
-    ],
-  },
-  {
-    id: "2",
-    name: "Mobile Legends",
-    imgSrc: bannerML,
-    link: "topup-pages/ml.html",
-    description: "Multiplayer Online Battle Arena (MOBA) game.",
-    nominalOptions: [
-      { id: "086", diamonds: 86, price: 20000 },
-      { id: "172", diamonds: 172, price: 40000 },
-      { id: "257", diamonds: 257, price: 60000 },
-    ],
-  },
-  {
-    id: "3",
-    name: "Free Fire",
-    imgSrc: bannerFF,
-    link: "topup-pages/ff.html",
-    description: "Battle Royale game with fast-paced action.",
-    nominalOptions: [
-      { id: "086", diamonds: 86, price: 20000 },
-      { id: "172", diamonds: 172, price: 40000 },
-      { id: "257", diamonds: 257, price: 60000 },
-    ],
-  },
-  {
-    id: "4",
-    name: "PUBG Mobile",
-    imgSrc: bannerPUBG,
-    link: "topup-pages/pubgm.html",
-    description: "Battle Royale with tactical gameplay.",
-    nominalOptions: [
-      { id: "086", diamonds: '86 UC', price: 20000 },
-      { id: "172", diamonds: '172 UC', price: 40000 },
-      { id: "257", diamonds: '257 UC', price: 60000 },
-    ],
-  },
-  {
-    id: "5",
-    name: "Growtopia",
-    imgSrc: bannerGrowtopia,
-    link: "topup-pages/growtopia.html",
-    description: "Sandbox-style MMORPG with creativity-focused gameplay.",
-    nominalOptions: [
-      { id: "086", diamonds: 86, price: 20000 },
-      { id: "172", diamonds: 172, price: 40000 },
-      { id: "257", diamonds: 257, price: 60000 },
-    ],
-  },
-];
+// Action types as a readonly const enum for better TypeScript support and performance
+const enum ActionType {
+  UPDATE_FIELD = 'UPDATE_FIELD',
+  SELECT_NOMINAL = 'SELECT_NOMINAL',
+  SELECT_PAYMENT = 'SELECT_PAYMENT',
+  RESET_FORM = 'RESET_FORM',
+  BATCH_UPDATE = 'BATCH_UPDATE'
+}
 
-const paymentMethods = [
-  {
-    id: 'ewallet',
-    title: 'E-WALLET',
-    methods: [
-      { name: 'QRIS', img: 'https://digivospaces.b-cdn.net/UniPlay/Statics/44ad59539d914915f034fd588c3cdb01.png' },
-      { name: 'GO-PAY', img: 'https://digivospaces.b-cdn.net/UniPlay/Statics/62305776872e452f8f3447ccfcea5c90.png' },
-      { name: 'OVO', img: 'https://digivospaces.b-cdn.net/UniPlay/Statics/332500adf61e23bdd545295b0ca8a5f9.png' },
-      { name: 'ShopeePay', img: 'https://digivospaces.b-cdn.net/UniPlay/Statics/e1aa4c998130254b6854ee8fbcf95ce8.' },
-      { name: 'DANA', img: 'https://digivospaces.b-cdn.net/UniPlay/Statics/3aad4c1c3744d75fcf8af981ed7f11de.png' },
-    ],
-  },
-  // Other payment methods...
-];
+// TypeScript interfaces with strict typing
+export interface FormState {
+  email: string;
+  userId: string;
+  serverId: string;
+  selectedNominal: string | number | null;
+  selectedPayment: string | number | null;
+}
 
-// Create reusable components
-const FormSection = ({ title, children }) => (
-  <section className="form-section-container">
-    <div className="form-section-header">
-      <h5 className="form-section-title">{title}</h5>
-    </div>
-    <div className="form-section-body">
-      {children}
-    </div>
-  </section>
-);
+// More specific action types using discriminated union
+export type FormAction = 
+  | { type: ActionType.UPDATE_FIELD; name: keyof FormState; value: string }
+  | { type: ActionType.SELECT_NOMINAL; nominalId: string | number | null }
+  | { type: ActionType.SELECT_PAYMENT; paymentId: string | number | null }
+  | { type: ActionType.RESET_FORM }
+  | { type: ActionType.BATCH_UPDATE; updates: Partial<FormState> };
 
-const PaymentMethodItem = ({ method, onSelect, isSelected }) => (
-  <div className="payment-container">
-    <div className="list-group">
-      <input
-        type="radio"
-        name="payment"
-        id={method.id}
-        value={method.id}
-        onChange={() => onSelect(method.id)}
-        checked={isSelected === method.id}
-      />
-      <label htmlFor={method.id} className="list-group-item">
-        <div className="payment-text">
-          <div className="col name-wallet">
-            <i className={method.icon}></i> {method.name}
+export interface NominalOption {
+  id: string | number;
+  diamonds: number | string;
+  price: number | string;
+  discount?: number;
+  isPopular?: boolean;
+}
+
+export interface PaymentMethod {
+  id: string | number;
+  name: string;
+  icon: string;
+  isActive?: boolean;
+}
+
+export interface GameItem {
+  id: number;
+  name: string;
+  imgSrc: string;
+  description?: string;
+  category?: string;
+  publisher?: string;
+  releaseDate?: string;
+  nominalOptions: NominalOption[];
+  paymentMethods?: PaymentMethod[];
+}
+
+// Action creators
+export const formActions = {
+  updateField: (name: keyof FormState, value: string): FormAction => ({
+    type: ActionType.UPDATE_FIELD,
+    name,
+    value
+  }),
+  
+  selectNominal: (nominalId: string | number | null): FormAction => ({
+    type: ActionType.SELECT_NOMINAL,
+    nominalId
+  }),
+  
+  selectPayment: (paymentId: string | number | null): FormAction => ({
+    type: ActionType.SELECT_PAYMENT,
+    paymentId
+  }),
+  
+  resetForm: (): FormAction => ({
+    type: ActionType.RESET_FORM
+  }),
+  
+  batchUpdate: (updates: Partial<FormState>): FormAction => ({
+    type: ActionType.BATCH_UPDATE,
+    updates
+  })
+};
+
+// Initial state
+export const initialFormState: FormState = {
+  email: "",
+  userId: "",
+  serverId: "",
+  selectedNominal: null,
+  selectedPayment: null
+};
+
+// Improved reducer function with better type safety
+export const formReducer = (state: FormState, action: FormAction): FormState => {
+  switch (action.type) {
+    case ActionType.UPDATE_FIELD:
+      return { 
+        ...state, 
+        [action.name]: action.value 
+      };
+      
+    case ActionType.SELECT_NOMINAL:
+      return { 
+        ...state, 
+        selectedNominal: action.nominalId 
+      };
+      
+    case ActionType.SELECT_PAYMENT:
+      return { 
+        ...state, 
+        selectedPayment: action.paymentId 
+      };
+      
+    case ActionType.RESET_FORM:
+      return initialFormState;
+      
+    case ActionType.BATCH_UPDATE:
+      return { 
+        ...state, 
+        ...action.updates 
+      };
+      
+    default:
+      return state;
+  }
+};
+
+// Type guard to validate the form state
+export const isValidFormState = (formState: FormState): boolean => {
+  const { email, userId, serverId, selectedNominal, selectedPayment } = formState;
+  
+  // Email validation with regex
+  const isEmailValid = /\S+@\S+\.\S+/.test(email);
+  
+  // All fields must be filled and valid
+  return (
+    isEmailValid &&
+    userId.trim() !== "" &&
+    serverId.trim() !== "" &&
+    selectedNominal !== null &&
+    selectedPayment !== null
+  );
+};
+
+// Helper function to extract form errors
+export const getFormErrors = (formState: FormState): Record<string, string> => {
+  const errors: Record<string, string> = {};
+  const { email, userId, serverId, selectedNominal, selectedPayment } = formState;
+  
+  if (!email) {
+    errors.email = "Email harus diisi";
+  } else if (!/\S+@\S+\.\S+/.test(email)) {
+    errors.email = "Format email tidak valid";
+  }
+  
+  if (!userId) {
+    errors.userId = "User ID harus diisi";
+  }
+  
+  if (!serverId) {
+    errors.serverId = "Server ID harus diisi";
+  }
+  
+  if (!selectedNominal) {
+    errors.selectedNominal = "Nominal harus dipilih";
+  }
+  
+  if (!selectedPayment) {
+    errors.selectedPayment = "Metode pembayaran harus dipilih";
+  }
+  
+  return errors;
+};
+
+// Serialization helpers for form state
+export const serializeFormState = (state: FormState): string => {
+  return JSON.stringify(state);
+};
+
+export const deserializeFormState = (serialized: string): FormState => {
+  try {
+    const parsed = JSON.parse(serialized);
+    // Ensure the parsed object conforms to the FormState interface
+    return {
+      email: parsed.email || "",
+      userId: parsed.userId || "",
+      serverId: parsed.serverId || "",
+      selectedNominal: parsed.selectedNominal || null,
+      selectedPayment: parsed.selectedPayment || null
+    };
+  } catch (e) {
+    // If parsing fails, return the initial state
+    return initialFormState;
+  }
+};
+
+// Separate GameInfo component for better code organization
+const GameInfo: React.FC<{ game: GameItem }> = ({ game }) => {
+  const { t } = useTranslation();
+  
+  return (
+    <div className="col-lg-4 mt-2 mb-2" id="product">
+      <section className={classes.product_info}>
+        <div className={classes.product_banner_container}>
+          <img src={game.imgSrc} alt={game.name} className={classes.product_banner} />
+        </div>
+        <div className={classes.product_desc_container}>
+          <h3>{game.name}</h3>
+          <span className={classes.strip_primary}></span>
+          <div className={classes.product_desc_details}>
+            <span className={classes.text_muted}>{t("Proses Otomatis")}</span>
+            <p>{t("Top Up")} {game.name}</p>
+            <p>{t("Metode Pembayaran")}</p>
+            <p>{t("Proses Fast 3 Detik Setelah Pembayaran")}</p>
           </div>
         </div>
-      </label>
+      </section>
     </div>
-  </div>
-);
+  );
+};
 
-const NominalOption = ({ option, onSelect, isSelected }) => (
-  <div className="col-lg_4 mt-3">
-    <div className="list-group">
-      <input
-        type="radio"
-        name="diamond"
-        id={`nominal-${option.id}`}
-        value={option.id}
-        onChange={() => onSelect(option.id)}
-        checked={isSelected === option.id}
-      />
-      <label htmlFor={`nominal-${option.id}`} className="list-group-item">
-        <div className="nominal-row">
-          <div className="col name-prod">{option.diamonds} Diamonds</div>
-          <div className="col nominal-price">Rp. {option.price}</div>
-        </div>
-      </label>
-    </div>
-  </div>
-);
+// Main GameDetail component
+const GameDetail: React.FC = () => {
+  const { id } = useParams<{ id: string }>();
+  const { t } = useTranslation();
+  
+  // Refs for form fields with imperative access
+  const emailRef = useRef<any>(null);
+  const userIdRef = useRef<any>(null);
+  const serverIdRef = useRef<any>(null);
+  
+  // Game data processing with useMemo
+  const numericId = useMemo(() => parseInt(id || "0", 10), [id]);
+  const game = useMemo<GameItem | undefined>(
+    () => gameData.find(game => game.id === numericId), 
+    [numericId]
+  );
 
-const GameDetail = () => {
-  const { id } = useParams();
-  const game = gameData.find((game) => game.id === parseInt(id));
+  const [formData, dispatch] = useReducer(formReducer, initialFormState);
 
-  if (!game) return <div>Game not found!</div>;
-
-  const [formData, setFormData] = useState({
-    email: "",
-    userId: "",
-    serverId: "",
-    selectedNominal: null,
-    selectedPayment: null
-  });
-
-  const handleInputChange = (e) => {
+  // Event handlers with useCallback
+  const handleInputChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
-    setFormData(prev => ({ ...prev, [name]: value }));
-  };
+    dispatch(formActions.updateField(name as keyof FormState, value));
+  }, []);
 
-  const handleNominalSelect = (nominalId) => {
-    setFormData(prev => ({ ...prev, selectedNominal: nominalId }));
-  };
+  const handleNominalSelect = useCallback((nominalId: string | number) => {
+    dispatch(formActions.selectNominal(nominalId));
+  }, []);
 
-  const handlePaymentSelect = (paymentId) => {
-    setFormData(prev => ({ ...prev, selectedPayment: paymentId }));
-  };
+  const handlePaymentSelect = useCallback((paymentId: string | number) => {
+    dispatch(formActions.selectPayment(paymentId));
+  }, []);
+  
+  const handleResetForm = useCallback(() => {
+    dispatch(formActions.resetForm());
+  }, []);
 
-  const handleSubmit = () => {
-    const { email, userId, serverId, selectedNominal, selectedPayment } = formData;
-    if (!email || !userId || !serverId || !selectedNominal || !selectedPayment) {
-      alert("Please fill in all fields.");
+  // Form validation and submission
+  const validateForm = useCallback((): string[] => {
+    const errors: string[] = [];
+    
+    // Validate with ref methods when possible
+    if (!emailRef.current?.isValid()) {
+      errors.push(t("Email harus diisi dengan format yang benar"));
+    }
+    
+    if (!userIdRef.current?.value) {
+      errors.push(t("User ID harus diisi"));
+    }
+    
+    if (!serverIdRef.current?.value) {
+      errors.push(t("Server ID harus diisi"));
+    }
+    
+    if (!formData.selectedNominal) {
+      errors.push(t("Nominal harus dipilih"));
+    }
+    
+    if (!formData.selectedPayment) {
+      errors.push(t("Metode pembayaran harus dipilih"));
+    }
+    
+    return errors;
+  }, [formData, t]);
+
+  const handleSubmit = useCallback((e: React.FormEvent) => {
+    e.preventDefault();
+    
+    const errors = validateForm();
+    
+    if (errors.length > 0) {
+      alert(`${t("Silakan perbaiki formulir")}:\n${errors.join('\n')}`);
       return;
     }
-    // Handle purchase logic
-    alert("Purchase confirmed!");
-  };
+    
+    // Collect form data from refs and state
+    const formPayload = {
+      email: emailRef.current?.value,
+      userId: userIdRef.current?.value,
+      serverId: serverIdRef.current?.value,
+      selectedNominal: formData.selectedNominal,
+      selectedPayment: formData.selectedPayment
+    };
+    
+    // Process purchase
+    console.log("Form data:", formPayload);
+    alert(t("Pembelian berhasil dikonfirmasi!"));
+    
+    // Reset form after successful submission
+    handleResetForm();
+  }, [formData, validateForm, t, handleResetForm]);
 
-  const renderAccordionPaymentOptions = () => {
-    return paymentMethods.map((group, index) => (
-      <Accordion defaultActiveKey="0" key={index}>
-        <Card className="text-center">
-          <Card.Header>{group.title}</Card.Header>
-          <Accordion.Body as={Card.Header} eventKey={index.toString()}>
-            {group.title}
-          </Accordion.Body>
-          <Accordion.Collapse eventKey={index.toString()}>
-            <Card.Body>
-              <div className="row">
-                {group.methods.map((method, idx) => (
-                  <div className="col-lg-6 mt-3" key={idx}>
-                    <div className="list-group">
-                      <label htmlFor={method.name} className="list-group-item-payment">
-                        <div className="payment-text">
-                          <div className="col name-wallet">
-                            <div className="nominal-row">
-                              <div className="col name-prod">
-                                <img
-                                  src={method.img}
-                                  alt={method.name}
-                                  style={{ width: '50px', height: '50px', marginRight: '10px' }}
-                                />
-                              </div>
-                              <div className="col nominal-price">{method.name}</div>
-                            </div>
-                          </div>
-                        </div>
-                      </label>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </Card.Body>
-          </Accordion.Collapse>
-          <Card.Footer className="text-muted">
-            <ul className="list-unstyled d-flex flex-wrap">
-              {group.methods.map((method, idx) => (
-                <li key={idx} className="d-flex align-items-center mb-2 me-3">
-                  <img
-                    src={method.img}
-                    alt={method.name}
-                    style={{ width: '40px', height: '40px', marginRight: '10px' }}
-                  />
-                  <span>{method.name}</span>
-                </li>
-              ))}
-            </ul>
-          </Card.Footer>
-        </Card>
-      </Accordion>
-    ));
-  };
+  // Early return with better error handling
+  if (!game) {
+    return (
+      <div className={classes.error_container}>
+        <HeaderMenu />
+        <div className="container text-center py-5">
+          <h2>{t("Game tidak ditemukan!")}</h2>
+          <p>{t("ID game yang Anda cari tidak tersedia.")}</p>
+        </div>
+        <Footer />
+      </div>
+    );
+  }
 
-  const simplifiedPaymentMethods = [
-    { id: "qris", name: "QRIS(DANA,OVO,SHOPEEPAY, GOPAY)", icon: "fas fa-wallet" },
-    { id: "virtual-account", name: "Virtual Account", icon: "fas fa-credit-card" },
-    { id: "store", name: "Convenience Store", icon: "fas fa-store" },
-  ];
+  // Payment method selection handler for accordion
+  const handleAccordionPaymentSelect = useCallback((methodId: string | number) => {
+    dispatch(formActions.selectPayment(methodId));
+  }, []);
+  
+  // Create a structure for selectedMethod prop
+  const selectedMethodObject = formData.selectedPayment ? {
+    groupId: "", // We don't track the group ID in this implementation
+    methodId: formData.selectedPayment
+  } : null;
 
   return (
     <>
       <HeaderMenu />
-      <div className="wrapper pt-4">
+      <div className={classes.wrapper}>
         <div className="container">
           <div className="row">
-            {/* Game Info Section */}
-            <div className="col-lg-4 mt-2 mb-2" id="product">
-              <section className="product-info">
-                <div className="product-banner_container">
-                  <img src={game.imgSrc} alt={game.name} className="product-banner" />
-                </div>
-                <div className="product-desc_container">
-                  <h3>{game.name}</h3>
-                  <span className="strip-primary"></span>
-                  <div className="product-desc-details">
-                    <span className="text-muted">Proses Otomatis</span>
-                    <p>Top Up {game.name}</p>
-                    <p>Metode Pembayaran</p>
-                    <p>Proses Fast 3 Detik Setelah Pembayaran</p>
-                  </div>
-                </div>
-              </section>
-            </div>
-
-            {/* Purchase Form Section */}
+            <GameInfo game={game} />
+            
             <div className="col-lg-8 mt-2 mb-2" id="purchase-form">
-              <form>
-                <FormSection title="Alamat Email">
-                  <div className="email-container">
-                    <input
-                      type="email"
-                      name="email"
-                      id="email"
-                      className="form"
-                      placeholder="youremail@gmail.com"
-                      value={formData.email}
+              <form onSubmit={handleSubmit}>
+                <InputField
+                  ref={emailRef}
+                  label="Alamat Email"
+                  type="email"
+                  name="email"
+                  value={formData.email}
+                  onChange={handleInputChange}
+                  placeholder="youremail@gmail.com"
+                  required
+                  errorMessage="Format email tidak valid"
+                />
+
+                <FormSection title={t("Masukkan User ID")}>
+                  <div className={classes.user_data_container}>
+                    <InputField
+                      ref={userIdRef}
+                      label=""
+                      type="number"
+                      name="userId"
+                      value={formData.userId}
                       onChange={handleInputChange}
+                      placeholder={t("Masukkan ID")}
+                      required
+                    />
+                    <InputField
+                      ref={serverIdRef}
+                      label=""
+                      type="number"
+                      name="serverId"
+                      value={formData.serverId}
+                      onChange={handleInputChange}
+                      placeholder={t("Masukkan Server")}
                       required
                     />
                   </div>
                 </FormSection>
 
-                <FormSection title="Masukkan User ID">
-                  <div className="user-data_container">
-                    <div className="user-data">
-                      <div className="uid-data_container">
-                        <div className="uid-data">
-                          <label htmlFor="form-uid"></label>
-                          <input
-                            type="number"
-                            name="userId"
-                            id="uid"
-                            className="form"
-                            placeholder="Masukkan ID"
-                            value={formData.userId}
-                            onChange={handleInputChange}
-                            required
-                          />
-                        </div>
-                      </div>
-                      <div className="serverid-data-container">
-                        <div className="serverid-data">
-                          <label htmlFor="form-serverid"></label>
-                          <input
-                            type="number"
-                            name="serverId"
-                            id="server"
-                            className="form"
-                            placeholder="Masukkan Server"
-                            value={formData.serverId}
-                            onChange={handleInputChange}
-                            required
-                          />
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </FormSection>
-
-                <FormSection title="Pilih Nominal">
-                  <div className="row row-cols_2">
+                <FormSection title={t("Pilih Nominal")}>
+                  <div className="row row-cols-2">
                     {game.nominalOptions.map(option => (
-                      <NominalOption 
+                      <NominalOption
                         key={option.id}
-                        option={option} 
+                        option={option}
                         onSelect={handleNominalSelect}
-                        isSelected={formData.selectedNominal}
+                        valueLabel={t("Diamonds")}
                       />
                     ))}
                   </div>
                 </FormSection>
 
-                <FormSection title="Pilih Pembayaran">
-                  <div className="payment-row">
+                <FormSection title={t("Pilih Pembayaran")}>
+                  <div className={classes.payment_row}>
                     {simplifiedPaymentMethods.map(method => (
-                      <PaymentMethodItem 
+                      <PaymentMethodItem
                         key={method.id}
-                        method={method} 
+                        option={method}
                         onSelect={handlePaymentSelect}
                         isSelected={formData.selectedPayment}
                       />
                     ))}
                   </div>
 
-                  <div className="payment-row">
-                    {renderAccordionPaymentOptions()}
-                  </div>
+                  <AccordionPaymentOptions 
+                    paymentMethods={paymentMethods}
+                    onSelectMethod={handleAccordionPaymentSelect}
+                    selectedMethod={selectedMethodObject}
+                  />
                 </FormSection>
 
-                <section className="form-section-container clear">
-                  <div className="float-end">
+                <section className={`${classes.form_section_container} ${classes.clear}`}>
+                  <div className={classes.actions_container}>
+                    <button
+                      type="button"
+                      onClick={handleResetForm}
+                      className="btn btn-outline-secondary me-2"
+                    >
+                      <i className="fas fa-undo"></i> {t("Reset")}
+                    </button>
+                    
                     <button 
-                      type="button" 
-                      onClick={handleSubmit} 
+                      type="submit" 
                       className="btn btn-primary"
                     >
-                      <i className="fas fa-cart-arrow-down"></i> Order Now
+                      <i className="fas fa-cart-arrow-down"></i> {t("Order Now")}
                     </button>
                   </div>
                 </section>
@@ -368,10 +449,9 @@ const GameDetail = () => {
           </div>
         </div>
       </div>
-
       <Footer />
     </>
   );
 };
 
-export default GameDetail;
+export default React.memo(GameDetail);
