@@ -1,14 +1,20 @@
-import React, { createContext, useContext, useState } from "react";
+import React, { createContext, useContext, useState, ReactNode } from "react";
+
+interface User {
+  id: number;
+  username: string;
+  email: string;
+  roles: string[];
+}
 
 interface LoginContextType {
   isLoggedIn: boolean;
-  login: (email: string, password: string) => Promise<void>;
+  login: (username: string, password: string) => Promise<void>;
   logout: () => void;
-  user: { email: string } | null;
+  user: User | null;
 }
 
-const LoginContext = createContext<LoginContextType | null>(null);
-
+const LoginContext = createContext<LoginContextType | undefined>(undefined);
 
 export const useLogin = () => {
   const context = useContext(LoginContext);
@@ -18,58 +24,74 @@ export const useLogin = () => {
   return context;
 };
 
-export const LoginProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [isLoggedIn, setIsLoggedIn] = useState(() => {
-    return localStorage.getItem("isLoggedIn") === "true"; // Ambil dari localStorage
-  });
-  const [user, setUser] = useState<{ email: string } | null>(() => {
+export const LoginProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
+  const [isLoggedIn, setIsLoggedIn] = useState(() => 
+    localStorage.getItem("isLoggedIn") === "true"
+  );
+  
+  const [user, setUser] = useState<User | null>(() => {
     const storedUser = localStorage.getItem("user");
     return storedUser ? JSON.parse(storedUser) : null;
   });
-  
 
-  const login = async (email: string, password: string) => {
-    const response = await fetch("http://localhost:8000/api/login", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email, password }),
-    });
+  const login = async (username: string, password: string) => {
+    try {
+      const response = await fetch("http://localhost:8005/api/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ username, password }),
+      });
 
-    if (response.ok) {
+      if (!response.ok) {
+        throw new Error(`Login failed: ${response.status}`);
+      }
+
       const data = await response.json();
-      console.log('Data:', data);
-      setIsLoggedIn(true);
-      setUser({ email: data.email });
-
-
-       // Ambil access token dari response data
-       const accessToken = data.access_token; // Sesuaikan dengan nama properti token yang diberikan oleh server
-
-       // Simpan access token ke localStorage atau context
-       localStorage.setItem("access_token", accessToken);
-
-      // Simpan di localStorage agar tetap login setelah refresh
-      localStorage.setItem("isLoggedIn", "true");
-      localStorage.setItem("Message", JSON.stringify({ email: data.message }));
       
-    } else {
-      throw new Error("Login failed");
+      const userData: User = {
+        id: data.id,
+        username: data.username,
+        email: data.email,
+        roles: data.roles
+      };
+      
+      // Update state
+      setIsLoggedIn(true);
+      setUser(userData);
+
+      // Store authentication data
+      localStorage.setItem("jwt_token", data.accessToken);
+      localStorage.setItem("isLoggedIn", "true");
+      localStorage.setItem("user", JSON.stringify(userData));
+    } catch (error) {
+      console.error("Login error:", error);
+      throw error;
     }
   };
 
   const logout = () => {
+    // Clear state
     setIsLoggedIn(false);
     setUser(null);
 
-    // Hapus dari localStorage
+    // Clear storage
     localStorage.removeItem("isLoggedIn");
     localStorage.removeItem("user");
-    
+    localStorage.removeItem("jwt_token");
+  };
+
+  const contextValue: LoginContextType = {
+    isLoggedIn,
+    login,
+    logout,
+    user
   };
 
   return (
-    <LoginContext.Provider value={{ isLoggedIn, login, logout, user }}>
+    <LoginContext.Provider value={contextValue}>
       {children}
     </LoginContext.Provider>
   );
 };
+
+export default LoginContext;

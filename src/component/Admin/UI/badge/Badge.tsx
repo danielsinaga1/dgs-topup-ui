@@ -2,7 +2,6 @@ import React from "react";
 import { useTranslation } from "react-i18next";
 
 type TBadge = {
-  //   type: string;
   content: string;
 };
 const Badge: React.FC<TBadge> = (props) => {

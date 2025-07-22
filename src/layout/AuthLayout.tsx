@@ -1,15 +1,18 @@
-import { Navigate, Outlet, useLocation } from "react-router-dom";
 import { useLogin } from "../store/loginContext";
+import { Navigate, Outlet, useLocation } from "react-router-dom";
 
 const AuthLayout = () => {
   const location = useLocation();
   const { isLoggedIn } = useLogin();
 
-  console.log("Auth check: isLoggedIn =", isLoggedIn);
-
   if (!isLoggedIn) {
-    console.log("User not logged in, redirecting to login...");
-    return <Navigate to="/login" replace state={{ from: location }} />;
+    return (
+      <Navigate
+        to="/login"
+        replace
+        state={{ from: location }}
+      />
+    );
   }
 
   return <Outlet />;

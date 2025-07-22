@@ -1,42 +1,100 @@
-const sidebarNav = [
+export interface NavItem {
+  id: string;
+  section: string;
+  icon: string;
+  text: string;
+  link?: string;
+  isTree?: boolean;
+  children?: NavItem[];
+  badge?: {
+    text: string;
+    variant: 'primary' | 'secondary' | 'success' | 'warning' | 'danger';
+  };
+  permissions?: string[];
+}
+
+const sidebarNav: NavItem[] = [
   {
-    link: "/dashboard",
+    id: 'dashboard',
+    link: "/admin",
     section: "dashboard",
-    icon: "lucide:layout-dashboard", //width:"20"
+    icon: "lucide:layout-dashboard",
     text: "Dashboard",
   },
   {
-    link: "/products",
+    id: 'products',
     section: "products",
     icon: "icon-park-outline:ad-product",
-    text: "Products",
+    text: "Products Management",
+    isTree: true,
+    children: [
+      { 
+        id: 'products-list',
+        section: 'listProducts',
+        icon: 'mdi:file-document', 
+        link: "/admin/products",
+        text: "List Products"
+      },
+      { 
+        id: 'nominal-options',
+        section: 'nominalOptions',
+        icon: 'mdi:package-variant', 
+        link: '/admin/products/nominal-options',
+        text: "Nominal Options"
+      }
+    ]
   },
   {
-    link: "/customers",
+    id: 'customers',
     section: "customers",
     icon: "ph:users-bold",  
-    text: "Customers",
+    text: "Customers Management",
+    isTree: true,
+    children: [
+      { 
+        id: 'customers-list',
+        section: 'listCustomers',
+        icon: 'mdi:account', 
+        link: "/admin/customers",
+        text: "List Customers"
+      },
+      { 
+        id: 'customers-vip',
+        section: 'vipCustomers',
+        icon: 'mdi:account-star', 
+        link: '/admin/customers/vip',
+        text: "VIP Customers",
+        badge: {
+          text: 'Premium',
+          variant: 'warning'
+        }
+      }
+    ]
   },
   {
-    link: "/orders",
+    id: 'orders',
+    link: "/admin/orders",
     section: "orders",
     icon: "icon-park-outline:transaction-order",
     text: "Orders",
   },
   {
-    link: "/analytics",
+    id: 'analytics',
+    link: "/admin/analytics",
     section: "analytics",
     icon: "carbon:analytics",
     text: "Analytics",
   },
   {
-    link: "/discount",
+    id: 'discount',
+    link: "/admin/discount",
     section: "discount",
     icon: "nimbus:discount-circle",
     text: "Discount",
   },
   {
-    link: "/inventory",
+    id: 'inventory',
+    link: "/admin/inventory",
     section: "inventory",
     icon: "ic:round-inventory",
     text: "Inventory",

@@ -4,8 +4,8 @@ import LineChart from "./LineChart";
 import BarChart from "./BarChart";
 import classes from "./Chart.module.scss";
 import data from "../../../constants/data";
-import Card from "../../UI/card/Card";
 import {  useState } from 'react';
+import Card from "../UI/card/Card";
 const SaleChart = () => {
   const { t } = useTranslation();
   const labels = data.revenueByMonths.labels.map((month) => t(month));

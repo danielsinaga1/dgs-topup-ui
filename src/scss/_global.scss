@@ -9,7 +9,7 @@ html {
   --secondaryColor: #3c4b6d;
   //light theme
   --bgc: #f2f2f2;
-  --card-bgc: #f9f9fa;
+  --card-bgc: #33303e;
   --text-color: #424750;
   //light theme status
   --approved-bgc: rgba(86, 240, 0, 0.3);
@@ -21,6 +21,14 @@ html {
 
   /* ****Font family**** */
   --fontFamily: "Poppins", "Roboto", sans-serif;
+
+  --primary: #46425d;
+  --secondary : rgb(23, 23, 219);
+  --bg: #33303e;
+  --text: #c1b6ff;
+
+  scroll-behavior: smooth;
+
 }
 html[theme="dark"] {
   //dark theme
@@ -48,6 +56,9 @@ html[dir="rtl"] {
   margin: 0;
   padding: 0;
   box-sizing: border-box;
+  outline: none;
+  border: none;
+  text-decoration: none;
 }
 
 img {
@@ -103,7 +114,12 @@ input[type=file]::-webkit-file-upload-button {
 
 //general styles
 body {
-  background-color: var(--bgc);
+  // background-color: var(--bgc);
+  background-color: var(--bg);
+
+  background-size: 100%;
+
+
   color: var(--text-color);
   font-family: var(--fontFamily);
   font-size: $fontSizeBodyLarge;
@@ -270,14 +286,17 @@ html[dir="rtl"] {
 //---------- scrollbar styles
 
 ::-webkit-scrollbar {
-  width: 0.5rem;
+  // width: 0.5rem;
+  width: 12px;
+  background-color: var(--bg);
 }
-
 ::-webkit-scrollbar-track {
-  background-color: var(--bgc);
+  // background-color: var(--bgc);
+  background-color: var(--bg);
 }
 
 ::-webkit-scrollbar-thumb {
-  background-color: var(--secondaryColor);
+  // background-color: var(--secondaryColor);
+  background-color: var(--primary);
   border-radius: 100vw;
 }

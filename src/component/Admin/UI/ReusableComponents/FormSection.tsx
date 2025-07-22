@@ -12,6 +12,7 @@ interface FormSectionProps {
   required?: boolean;
   help?: string;
   id?: string;
+  number?: number;
 }
 
 /**
@@ -30,6 +31,7 @@ const FormSection: React.FC<FormSectionProps> = ({
   required = false,
   help,
   id,
+  number,
 }) => {
   const { t } = useTranslation();
   const sectionId = id || title.toLowerCase().replace(/\s+/g, "-");
@@ -40,18 +42,25 @@ const FormSection: React.FC<FormSectionProps> = ({
       aria-labelledby={`section-${sectionId}`}
     >
       <div className={`${classes.form_section_header} ${headerClassName}`}>
-        <h5 
-          id={`section-${sectionId}`} 
-          className={`${classes.form_section_title} ${titleClassName}`}
-        >
-          {t(title)}
-          {required && <span className={classes.required_indicator}>*</span>}
-        </h5>
-        {help && (
-          <div className={classes.help_text}>
-            {t(help)}
+        {number !== undefined && (
+          <div className={classes.section_number}>
+            {number}
           </div>
         )}
+        <div className={classes.title_container}>
+          <h5 
+            id={`section-${sectionId}`} 
+            className={`${classes.form_section_title} ${titleClassName}`}
+          >
+            {t(title)}
+            {required && <span className={classes.required_indicator}>*</span>}
+          </h5>
+          {help && (
+            <div className={classes.help_text}>
+              {t(help)}
+            </div>
+          )}
+        </div>
       </div>
       <div className={`${classes.form_section_body} ${bodyClassName}`}>
         {children}

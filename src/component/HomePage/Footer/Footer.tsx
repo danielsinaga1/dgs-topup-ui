@@ -1,144 +1,235 @@
+import React, { memo, useMemo } from 'react';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faFacebook, faTwitter, faInstagram, faWhatsapp, faTelegram } from '@fortawesome/free-brands-svg-icons';
+import { useTranslation } from 'react-i18next';
+import styles from "./Footer.module.css";
 
+interface SocialLink {
+  name: string;
+  icon: any;
+  url: string;
+  ariaLabel: string;
+}
 
-// import { useMediaQuery } from "@mantine/hooks";
+interface FooterLink {
+  label: string;
+  href: string;
+  external?: boolean;
+}
 
-export function Footer() {
-  const currentYear = new Date().getUTCFullYear();
+interface FooterSection {
+  title: string;
+  links: FooterLink[];
+}
+
+const Footer: React.FC = memo(() => {
+  const { t } = useTranslation();
+  const currentYear = useMemo(() => new Date().getFullYear(), []);
+
+  const socialLinks: SocialLink[] = useMemo(() => [
+    {
+      name: 'Facebook',
+      icon: faFacebook,
+      url: 'https://facebook.com/mgstore',
+      ariaLabel: t('followOnFacebook', 'Follow us on Facebook')
+    },
+    {
+      name: 'Instagram',
+      icon: faInstagram,
+      url: 'https://instagram.com/mgstore',
+      ariaLabel: t('followOnInstagram', 'Follow us on Instagram')
+    },
+    {
+      name: 'Twitter',
+      icon: faTwitter,
+      url: 'https://twitter.com/mgstore',
+      ariaLabel: t('followOnTwitter', 'Follow us on Twitter')
+    },
+    {
+      name: 'WhatsApp',
+      icon: faWhatsapp,
+      url: 'https://wa.me/1234567890',
+      ariaLabel: t('contactWhatsApp', 'Contact us on WhatsApp')
+    },
+    {
+      name: 'Telegram',
+      icon: faTelegram,
+      url: 'https://t.me/mgstore',
+      ariaLabel: t('contactTelegram', 'Contact us on Telegram')
+    }
+  ], [t]);
+
+  const footerSections: FooterSection[] = useMemo(() => [
+    {
+      title: t('customerService', 'Layanan Pelanggan'),
+      links: [
+        { label: t('help', 'Bantuan'), href: '/help' },
+        { label: t('paymentMethods', 'Cara Pembayaran'), href: '/payment-methods' },
+        { label: t('contactUs', 'Hubungi Kami'), href: '/contact' },
+        { label: t('faq', 'FAQ'), href: '/faq' }
+      ]
+    },
+    {
+      title: t('information', 'Informasi'),
+      links: [
+        { label: t('aboutUs', 'Tentang Kami'), href: '/about' },
+        { label: t('termsConditions', 'Syarat dan Ketentuan'), href: '/terms' },
+        { label: t('privacyPolicy', 'Kebijakan Privasi'), href: '/privacy' },
+        { label: t('refundPolicy', 'Kebijakan Refund'), href: '/refund' }
+      ]
+    },
+    {
+      title: t('quickLinks', 'Tautan Cepat'),
+      links: [
+        { label: t('topUpGuide', 'Panduan Top Up'), href: '/guide' },
+        { label: t('gameList', 'Daftar Game'), href: '/games' },
+        { label: t('promotions', 'Promo'), href: '/promotions' },
+        { label: t('news', 'Berita'), href: '/news' }
+      ]
+    }
+  ], [t]);
+
+  // const contactInfo = useMemo(() => [
+  //   {
+  //     icon: faMapMarkerAlt,
+  //     text: t('address', 'Jakarta, Indonesia'),
+  //     href: 'https://maps.google.com'
+  //   },
+  //   {
+  //     icon: faEnvelope,
+  //     text: 'support@mgstore.com',
+  //     href: 'mailto:support@mgstore.com'
+  //   },
+  //   {
+  //     icon: faPhone,
+  //     text: '+62 812 3456 7890',
+  //     href: 'tel:+6281234567890'
+  //   }
+  // ], [t]);
+
+  const handleSocialClick = (url: string) => {
+    window.open(url, '_blank', 'noopener,noreferrer');
+  };
+
+  const handleLinkClick = (href: string, external?: boolean) => {
+    if (external) {
+      window.open(href, '_blank', 'noopener,noreferrer');
+    } else {
+      window.location.href = href;
+    }
+  };
 
   return (
-<section className="footer pt-50">
-        <footer>
-          <div className="container-fluid">
-            <div className="row">
-              <div className="col-lg-4 text-lg-start text-center">
+    <footer className={styles.footer} role="contentinfo">
+      <div className={styles.container}>
+        {/* Main Content Section */}
+        <section className={styles.infoSection} aria-labelledby="footer-info">
+          <div className={styles.row}>
+            {/* Company Info */}
+            <div className={styles.companyCol}>
+              <h3 className={styles.heading} id="company-info">
+                {t('companyName', 'MG STORE')}
+              </h3>
+              <p className={styles.description}>
+                {t('companyDescription', 'adalah platform top-up resmi untuk berbagai game populer dengan harga termurah dan proses instan.')}
+              </p>
               
-                <p className="mt-30 text-lg color-palette-1 mb-30">
-                  StoreGG membantu gamers
-                  <br />
-{' '}
-untuk menjadi pemenang sejati
-                </p>
-                <p className="mt-30 text-lg color-palette-1 mb-30">
-                  Copyright {currentYear}. All Rights Reserved.
-                </p>
-              </div>
-              <div className="col-lg-8 mt-lg-0 mt-20">
-                <div className="row gap-sm-0">
-                  <div className="col-md-4 col-6 mb-lg-0 mb-25">
-                    <p className="text-lg fw-semibold color-palette-1 mb-12">
-                      Company
-                    </p>
-                    <ul className="list-unstyled">
-                      <li className="mb-6">
-                        <a
-                          href=""
-                          className="text-lg color-palette-1 text-decoration-none"
-                        >
-                          About Us
-                        </a>
-                      </li>
-                      <li className="mb-6">
-                        <a
-                          href=""
-                          className="text-lg color-palette-1 text-decoration-none"
-                        >
-                          Press Release
-                        </a>
-                      </li>
-                      <li className="mb-6">
-                        <a
-                          href=""
-                          className="text-lg color-palette-1 text-decoration-none"
-                        >
-                          Terms of Use
-                        </a>
-                      </li>
-                      <li className="mb-6">
-                        <a
-                          href=""
-                          className="text-lg color-palette-1 text-decoration-none"
-                        >
-                          Privacy & Policy
-                        </a>
-                      </li>
+            
+            </div>
+
+            <hr className={styles.divider} />
+
+            {/* Footer Sections */}
+            {footerSections.map((section, index) => (
+              <React.Fragment key={section.title}>
+                <div className={styles.linksCol}>
+                  <h3 className={styles.heading}>{section.title}</h3>
+                  <nav aria-label={section.title}>
+                    <ul className={styles.linksList}>
+                      {section.links.map((link, linkIndex) => (
+                        <li key={linkIndex}>
+                          <a 
+                            href={link.href}
+                            className={styles.footerLink}
+                            onClick={(e) => {
+                              if (link.external) {
+                                e.preventDefault();
+                                handleLinkClick(link.href, true);
+                              }
+                            }}
+                            target={link.external ? '_blank' : '_self'}
+                            rel={link.external ? 'noopener noreferrer' : undefined}
+                          >
+                            {link.label}
+                          </a>
+                        </li>
+                      ))}
                     </ul>
-                  </div>
-                  <div className="col-md-4 col-6 mb-lg-0 mb-25">
-                    <p className="text-lg fw-semibold color-palette-1 mb-12">
-                      Support
-                    </p>
-                    <ul className="list-unstyled">
-                      <li className="mb-6">
-                        <a
-                          href=""
-                          className="text-lg color-palette-1 text-decoration-none"
-                        >
-                          Refund Policy
-                        </a>
-                      </li>
-                      <li className="mb-6">
-                        <a
-                          href=""
-                          className="text-lg color-palette-1 text-decoration-none"
-                        >
-                          Unlock Rewards
-                        </a>
-                      </li>
-                      <li className="mb-6">
-                        <a
-                          href=""
-                          className="text-lg color-palette-1 text-decoration-none"
-                        >
-                          Live Chatting
-                        </a>
-                      </li>
-                    </ul>
-                  </div>
-                  <div className="col-md-4 col-12 mt-lg-0 mt-md-0 mt-25">
-                    <p className="text-lg fw-semibold color-palette-1 mb-12">
-                      Connect
-                    </p>
-                    <ul className="list-unstyled">
-                      <li className="mb-6">
-                        <a
-                          href="mailto: hi@store.gg"
-                          className="text-lg color-palette-1 text-decoration-none"
-                        >
-                          hi@store.gg
-                        </a>
-                      </li>
-                      <li className="mb-6">
-                        <a
-                          href="mailto: team@store.gg"
-                          className="text-lg color-palette-1 text-decoration-none"
-                        >
-                          team@store.gg
-                        </a>
-                      </li>
-                      <li className="mb-6">
-                        <a
-                          href="http://maps.google.com/?q=Pasific 12,
-                                        Jakarta Selatan"
-                          className="text-lg color-palette-1 text-decoration-none"
-                        >
-                          Pasific 12, Jakarta Selatan
-                        </a>
-                      </li>
-                      <li className="mb-6">
-                        <a
-                          href="tel: 02111229090"
-                          className="text-lg color-palette-1 text-decoration-none"
-                        >
-                          021 - 1122 - 9090
-                        </a>
-                      </li>
-                    </ul>
-                  </div>
+                  </nav>
                 </div>
+                {index < footerSections.length - 1 && <hr className={styles.divider} />}
+              </React.Fragment>
+            ))}
+          </div>
+        </section>
+
+        {/* Bottom Section */}
+        <section className={styles.bottomSection} aria-labelledby="footer-bottom">
+          <div className={styles.copyrightRow}>
+            <div className={styles.copyright}>
+              <p>
+                © {currentYear} {t('copyright', 'Copyright MGSTORE Topup. All rights reserved.')}
+              </p>
+         
+            </div>
+            
+            <div className={styles.socialSection}>
+              
+              <div className={styles.socialIcons} role="list">
+                {socialLinks.map((social) => (
+                  <button
+                    key={social.name}
+                    type="button"
+                    className={styles.socialIcon}
+                    onClick={() => handleSocialClick(social.url)}
+                    aria-label={social.ariaLabel}
+                    title={social.ariaLabel}
+                    role="listitem"
+                  >
+                    <FontAwesomeIcon icon={social.icon} />
+                  </button>
+                ))}
               </div>
             </div>
           </div>
-        </footer>
-      </section>
+        </section>
+
+        {/* Trust Badges */}
+        <section className={styles.trustSection} aria-labelledby="trust-badges">
+          <div className={styles.trustBadges}>
+            <div className={styles.trustBadge}>
+              <span className={styles.trustIcon}>🔒</span>
+              <span className={styles.trustText}>{t('securePayment', 'Pembayaran Aman')}</span>
+            </div>
+            <div className={styles.trustBadge}>
+              <span className={styles.trustIcon}>⚡</span>
+              <span className={styles.trustText}>{t('instantProcess', 'Proses Instan')}</span>
+            </div>
+            <div className={styles.trustBadge}>
+              <span className={styles.trustIcon}>🎮</span>
+              <span className={styles.trustText}>{t('officialPartner', 'Partner Resmi')}</span>
+            </div>
+            <div className={styles.trustBadge}>
+              <span className={styles.trustIcon}>🏆</span>
+              <span className={styles.trustText}>{t('bestPrice', 'Harga Terbaik')}</span>
+            </div>
+          </div>
+        </section>
+      </div>
+    </footer>
   );
-}
+});
+
+Footer.displayName = 'Footer';
+
+export default Footer;

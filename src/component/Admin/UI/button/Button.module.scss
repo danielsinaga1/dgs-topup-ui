@@ -1,4 +1,5 @@
-@use "../../../scss/abstracts/index" as *;
+@use "../../../../scss/abstracts/index" as *;
+
 
 .btn {
   font: inherit;
@@ -10,12 +11,12 @@
 
 .button {
   border: none;
-  background: var(--secondaryColor);
+  background: #636262;
   color: gainsboro;
 
   &:hover,
   &:active {
-    background-color: darken(#3c4b6d, 10%);
+    background-color:#3c4b6d, 10%;
   }
 
   &:focus {
@@ -29,6 +30,12 @@
   color: var(--text-color);
 }
 
+
+.disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+  pointer-events: none;
+}
 html[dir="rtl"] {
   .btn {
     font-family: iranyekan, "IRANSans", "Tahoma";

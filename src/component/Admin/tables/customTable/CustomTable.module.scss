@@ -1,4 +1,5 @@
 @use "../../../../scss/abstracts/" as *;
+// @use "@abstracts/index" as *;
 
 .container {
   padding: 0 1rem 2rem;
@@ -66,14 +67,149 @@ td {
   border-radius: 50%;
   display: inline-block;
   margin: 0 0.5rem;
+  transition: all 0.3s ease;
+  border: 2px solid transparent;
+  
+  &:hover {
+    border-color: var(--primaryColor);
+    transform: scale(1.1);
+  }
+}
+
+// Enhanced image-related styles
+.image_container {
+  position: relative;
+  display: inline-block;
+  margin: 0 0.5rem;
+}
+
+.product_img {
+  width: 50px;
+  height: 50px;
+  object-fit: cover;
+  border-radius: $smallBorderRadius;
+  border: 2px solid var(--border-color, #e0e0e0);
+  transition: all 0.3s ease;
+  display: block;
+  
+  &:hover {
+    border-color: var(--primaryColor);
+    transform: scale(1.05);
+    box-shadow: $mainBoxShadow;
+  }
+}
+
+.image_hidden {
+  opacity: 0;
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+.image_placeholder {
+  width: 50px;
+  height: 50px;
+  border-radius: $smallBorderRadius;
+  border: 2px dashed var(--border-color, #ccc);
+  @include flex(center, center);
+  flex-direction: column;
+  background-color: var(--placeholder-bg, #f8f9fa);
+  color: var(--placeholder-text, #6c757d);
+  font-size: 10px;
+  text-align: center;
+  transition: all 0.3s ease;
+  
+  &:hover {
+    border-color: var(--primaryColor);
+    background-color: var(--card-bgc);
+  }
+  
+  svg {
+    margin-bottom: 2px;
+    opacity: 0.7;
+  }
+}
+
+.no_image_text {
+  margin-top: 2px;
+  font-size: 8px;
+  font-weight: 500;
+  letter-spacing: 0.5px;
+}
+
+.image_loading {
+  width: 50px;
+  height: 50px;
+  border-radius: $smallBorderRadius;
+  border: 2px solid var(--border-color, #e0e0e0);
+  @include flex();
+  background-color: var(--card-bgc);
+  
+  svg {
+    animation: spin 1s linear infinite;
+    color: var(--primaryColor);
+  }
+}
+
+// Loading animation
+@keyframes spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+// Error container styles for failed API calls
+.errorContainer {
+  @include flex(center, center);
+  flex-direction: column;
+  padding: 2rem;
+  text-align: center;
+  background-color: var(--error-bg, #fff5f5);
+  border: 1px solid var(--error-border, #fed7d7);
+  border-radius: $largeBorderRadius;
+  margin: 1rem 0;
+}
+
+.errorMessage {
+  color: var(--error-text, #e53e3e);
+  margin-bottom: 1rem;
+  font-weight: 500;
+}
+
+.retryButton {
+  @include flex();
+  gap: 0.5rem;
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--primaryColor);
+  border-radius: $smallBorderRadius;
+  background-color: transparent;
+  color: var(--primaryColor);
+  cursor: pointer;
+  transition: all 0.3s ease;
+  
+  &:hover {
+    background-color: var(--primaryColor);
+    color: var(--card-bgc);
+  }
+  
+  svg {
+    transition: transform 0.3s ease;
+  }
+  
+  &:hover svg {
+    transform: rotate(180deg);
+  }
 }
 
 .actions {
   width: 20px;
   text-align: center;
   position: relative;
+  
   &__box {
-    // display: none;
     @include flex(center, space-between);
     position: absolute;
     top: 20%;
@@ -86,6 +222,7 @@ td {
     transform: scaleX(0);
     transform-origin: right;
     transition: all 0.3s ease-in-out;
+    z-index: 10;
 
     & svg {
       transition: all 0.1s ease-in-out;
@@ -107,11 +244,21 @@ td {
   &__edit {
     color: var(--approved-textColor);
     cursor: pointer;
+    transition: all 0.2s ease;
+    
+    &:hover {
+      transform: scale(1.1);
+    }
   }
 
   &__delete {
     color: var(--rejected-textColor);
     cursor: pointer;
+    transition: all 0.2s ease;
+    
+    &:hover {
+      transform: scale(1.1);
+    }
   }
 }
 
@@ -131,6 +278,7 @@ td {
     border-radius: 50%;
     cursor: pointer;
     transition: all 0.3s ease-in-out;
+    border: 1px solid transparent;
   }
 
   &_item.active,
@@ -138,14 +286,49 @@ td {
     background-color: var(--primaryColor);
     color: #ebebeb;
     font-weight: 600;
+    border-color: var(--primaryColor);
   }
 
   &_item:hover {
     color: var(--primaryColor);
     font-weight: 600;
+    border-color: var(--primaryColor);
+    background-color: var(--card-bgc);
   }
 }
 
+// Dark theme support
+[data-theme="dark"] {
+  .image_placeholder {
+    background-color: var(--dark-placeholder-bg, #2d3748);
+    border-color: var(--dark-border-color, #4a5568);
+    color: var(--dark-placeholder-text, #a0aec0);
+  }
+  
+  .image_loading {
+    background-color: var(--dark-card-bg, #2d3748);
+    border-color: var(--dark-border-color, #4a5568);
+  }
+  
+  .product_img {
+    border-color: var(--dark-border-color, #4a5568);
+    
+    &:hover {
+      border-color: var(--primaryColor);
+    }
+  }
+  
+  .errorContainer {
+    background-color: var(--dark-error-bg, #2d1b1b);
+    border-color: var(--dark-error-border, #553d3d);
+  }
+  
+  .errorMessage {
+    color: var(--dark-error-text, #fc8181);
+  }
+}
+
+// RTL support
 html[dir="rtl"] {
   th {
     text-align: right;
@@ -158,9 +341,73 @@ html[dir="rtl"] {
       border-top-right-radius: 0;
     }
   }
+  
   .actions__box {
     right: auto;
     left: 53%;
     transform-origin: left;
+  }
+  
+  .userName,
+  .product_name {
+    @include flex(center, flex-end);
+  }
+  
+  .image_container {
+    margin: 0 0.5rem 0 0;
+  }
+}
+
+// Responsive design
+@media (max-width: 768px) {
+  .container {
+    padding: 0 0.5rem 1rem;
+  }
+  
+  .table__wrapper {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  
+  .product_img,
+  .image_placeholder,
+  .image_loading {
+    width: 40px;
+    height: 40px;
+  }
+  
+  .avatar {
+    width: 25px;
+    height: 25px;
+  }
+  
+  th,
+  td {
+    padding: 0.5rem 0.75rem;
+    font-size: 0.875rem;
+  }
+  
+  .actions__box {
+    width: 80px;
+    padding: 0.3rem 0.8rem 0;
+  }
+}
+
+@media (max-width: 480px) {
+  .product_img,
+  .image_placeholder,
+  .image_loading {
+    width: 35px;
+    height: 35px;
+  }
+  
+  .no_image_text {
+    font-size: 7px;
+  }
+  
+  th,
+  td {
+    padding: 0.4rem 0.5rem;
+    font-size: 0.8rem;
   }
 }

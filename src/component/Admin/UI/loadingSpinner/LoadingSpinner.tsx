@@ -1,11 +1,32 @@
+import React from "react";
 import classes from "./LoadingSpinner.module.scss";
+import loadingSpinnerGif from "../../../../assets/img/logo-mg.gif"; // Adjust the path as necessary
+interface LoadingSpinnerProps {
+  size?: "small" | "medium" | "large";
+  alt?: string;
+  overlay?: boolean;
+  gifUrl?: string;
+}
 
-const LoadingSpinner = () => {
+const LoadingSpinner: React.FC<LoadingSpinnerProps> = ({
+  size = "medium",
+  alt = "Loading...",
+  overlay = false,
+}) => {
+  const sizeClass = classes[`spinner--${size}`] || "";
+  const containerClass = overlay ? classes.spinner__overlay : classes.spinner__wrapper;
+
   return (
-    <div className={classes.spinner__wrapper}>
-      <div className={classes.spinner}></div>
+    <div className={containerClass}>
+      <div className={`${classes.spinner} ${sizeClass}`}>
+        <img
+          src= {loadingSpinnerGif}
+          alt={alt}
+          className={classes.spinner__gif}
+        />
+      </div>
     </div>
   );
 };
 
-export default LoadingSpinner;
+export default React.memo(LoadingSpinner);

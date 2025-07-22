@@ -1,0 +1,131 @@
+// Variables
+$primary-color: rgba(32, 82, 199, 0.85);
+$primary-hover: rgba(15, 23, 42, 0.9);
+$dark-bg: rgba(50, 50, 50, 0.9);
+$accent-yellow: #FFB700;
+$accent-blue: #3498db;
+$accent-green: #2ecc71;
+$text-color: #fff;
+$text-secondary: #ddd;
+$shadow-sm: 0 3px 8px rgba(0, 0, 0, 0.2);
+$shadow-md: 0 4px 6px rgba(0, 0, 0, 0.1);
+$shadow-lg: 0 6px 12px rgba(0, 0, 0, 0.15);
+$border-radius-sm: 4px;
+$border-radius-lg: 12px;
+$transition-default: all 0.3s ease;
+$batik-accent: rgba(190, 155, 80, 0.15);
+
+.popular-section-header {
+  margin-bottom: 1.5rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: $text-color;
+
+  h5 {
+    font-size: 1.25rem;
+    font-weight: 600;
+  }
+}
+
+// Grid Layout for Game Items
+.games-container {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));  // Adjusted column size for better alignment
+  gap: 1.5rem;
+  margin-bottom: 1.5rem;  // Add space between rows
+}
+
+.game-item {
+  background-color:$text-color;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  padding: 1.25rem;
+  transition: all 0.3s ease;
+  cursor: pointer;
+  box-shadow: $shadow-sm;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  text-align: center;
+
+  // Apply a border to the selected card
+  &.selected {
+    border-color: $accent-blue;
+    box-shadow: 0 0 0 2px $accent-blue;
+  }
+
+  &:hover {
+    background: linear-gradient(0deg, rgba(34,193,195,1) 0%, rgba(253,187,45,1) 100%);
+    transform: translateY(-5px);
+    box-shadow: $shadow-md;
+  }
+
+  &.disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+
+    &:hover {
+      transform: none;
+      box-shadow: none;
+    }
+  }
+}
+
+// Game Item Content
+.game_content {
+  display: flex;
+  flex-direction: inherit;
+  // background-color: $primary-color;
+  background-color: var(--primary-color, #353574);
+background-image: url("https://www.transparenttextures.com/patterns/brick-wall.png");
+ cursor: pointer;
+  justify-content: flex-start;
+  border-radius: $border-radius-lg;
+  text-align: center;
+  
+
+ &:hover {
+    background: linear-gradient(0deg, rgb(36, 93, 94) 0%, rgb(88, 75, 87) 100%);
+    transform: translateY(-5px);
+    box-shadow: $shadow-md;
+    
+  }
+
+}
+
+.game_image {
+  width: 100px;  // Adjusted for uniformity
+  height: 100px;
+  object-fit: cover;
+  border-radius: 8px;
+  border: 1px solid #e2e8f0;
+}
+
+.game_name {
+  font-size: 1rem;
+  color: $text-color;
+  font-weight: 600;
+  margin-top: 0.5rem;
+  margin-left: 0.7rem;
+  
+  
+}
+
+.game_name h5 {
+  font-size: 1.5rem;
+  color: $text-color;
+  text-align: left;
+  margin-left: 0.1rem;
+}
+.game_name p{
+  font-size: 0.8rem;
+  color: $text-color;
+  text-align: left;
+  margin-left: 0.1rem;
+}
+.card-footer {
+  padding: 1rem 1.5rem;
+  background-color: #8b8bc9;
+  border-top: 1px solid #e2e8f0;
+}

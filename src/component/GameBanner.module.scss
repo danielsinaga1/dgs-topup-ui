@@ -1,0 +1,217 @@
+// Variables
+$primary-color: rgba(32, 82, 199, 0.85);
+$primary-hover: rgba(15, 23, 42, 0.9);
+$dark-bg: rgba(50, 50, 50, 0.9);
+$accent-yellow: #FFB700;
+$accent-blue: #3498db;
+$accent-green: #2ecc71;
+$text-color: #fff;
+$text-secondary: #ddd;
+$shadow-sm: 0 3px 8px rgba(0, 0, 0, 0.2);
+$shadow-md: 0 4px 6px rgba(0, 0, 0, 0.1);
+$shadow-lg: 0 6px 12px rgba(0, 0, 0, 0.15);
+$border-radius-sm: 4px;
+$border-radius-lg: 12px;
+$transition-default: all 0.3s ease;
+$batik-accent: rgba(190, 155, 80, 0.15);
+
+// Batik Background Mixin 
+@mixin batik-pattern($color, $bg-color) {
+  background-color: $bg-color;
+  background-image: 
+    radial-gradient(circle at 100% 150%, $color 24%, transparent 25%),
+    radial-gradient(circle at 0% 150%, $color 24%, transparent 25%),
+    radial-gradient(circle at 50% 100%, $color 15%, transparent 16%),
+    radial-gradient(circle at 100% 0%, $color 10%, transparent 11%),
+    radial-gradient(circle at 0% 50%, $color 12%, transparent 13%),
+    radial-gradient(circle at 50% 50%, $color 15%, transparent 16%);
+  background-size: 20px 20px;
+  background-position: 0 0, 0 0, 0 0, 0 0, 0 0, 0 0;
+}
+
+.game_banner {
+  width: 100%;
+  margin-bottom: 30px;
+  font-family: 'Poppins', sans-serif;
+  
+  // Hero Banner Section
+  &_hero {
+    background-image: linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.5)), url('../assets/img/ff-bg.jpg');
+    background-size: cover;
+    background-position: center;
+    height: 300px;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 20px;
+    will-change: transform;
+    
+    .hero_content {
+      z-index: 2;
+      color: white;
+    }
+  }
+  
+  // Game Info Section
+  .game_info_section {
+    
+    background-image: linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.5)), url('../assets/img/ulos-batak.png');
+    
+    
+    padding: 20px;
+    margin: 0 auto;
+    max-width: 1200px;
+    margin-top: -100px;
+    margin-bottom: 30px;
+    position: relative;
+    overflow: hidden; 
+    display: flex;
+    align-items: center;
+    
+  }
+  
+  .game_logo_container {
+    margin-right: 20px;
+    position: relative;
+    flex-shrink: 0;
+
+    .game_logo {
+      width: 200px;
+      height: 200px;
+      border-radius: 10px;
+      object-fit: cover;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.5);
+      transform: perspective(800px) rotateY(20deg) rotateX(10deg);
+      transition: transform 0.6s ease-in-out;
+      
+      &:hover {
+           transform: perspective(800px) rotateY(375deg) rotateX(10deg); // 15° + 360° = 375°
+      }
+    }
+
+  }
+  
+  .game_details {
+    backdrop-filter: blur(2px);
+    -webkit-backdrop-filter: blur(8px);
+    border-radius: 12px;
+    padding: 16px 20px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: #fff;
+    max-width: 100%;
+    margin-left: 15px;
+    transition: all 0.3s ease;
+    flex: 1;
+    position: relative;
+    overflow: hidden;
+
+    &:hover {
+      background: rgba(15, 23, 42, 0.9);
+      box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+      
+      &::before {
+        opacity: 0.2;
+      }
+    }
+    
+        
+    .game_title {
+      color: white;
+      margin: 0 0 5px 0;
+      font-size: 22px;
+      font-weight: 600;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+    }
+    
+    .game_publisher {
+      color: #ddd;
+      margin: 0 0 15px 0;
+      font-size: 14px;
+    }
+    
+    .game_features {
+      display: flex;
+      gap: 20px;
+      
+      .feature_item {
+        display: flex;
+        align-items: center;
+        color: white;
+        
+        .feature_icon {
+          margin-right: 8px;
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          
+          &.lightning {
+            color: #FFB700;
+          }
+          
+          &.circle {
+            color: #3498db;
+          }
+          
+          &.check {
+            color: #2ecc71;
+          }
+        }
+        
+        .feature_text {
+          font-size: 14px;
+        }
+      }
+    }
+  }
+}
+
+// Responsive styles
+@media (max-width: 768px) {
+  .game_banner {
+    &_hero {
+      height: 220px;
+    }
+    
+    .game_info_section {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+    
+    .game_logo_container {
+      margin-right: 0;
+      margin-bottom: 15px;
+      
+      .game_logo {
+        width: 100px;
+        height: 100px;
+      }
+    }
+    
+    .game_details {
+      margin-left: 0;
+      width: 100%;
+      
+      .game_features {
+        flex-direction: column;
+        gap: 10px;
+      }
+    }
+  }
+}
+
+@media (max-width: 480px) {
+  .game_banner {
+    &_hero {
+      height: 180px;
+    }
+    
+    .game_details {
+      .game_title {
+        font-size: 18px;
+      }
+    }
+  }
+}

@@ -1,0 +1,323 @@
+// Products.module.scss
+
+// Variables for consistent styling
+$primary-color: #3f51b5;
+$secondary-color: #f50057;
+$background-color: #fafafa;
+$border-color: #e0e0e0;
+$error-color: #f44336;
+$success-color: #4caf50;
+$text-color: #333;
+$text-light: #757575;
+$shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+$border-radius: 4px;
+$transition: all 0.3s ease;
+
+.productsContainer {
+  padding: 1.5rem;
+  background-color: $background-color;
+  border-radius: $border-radius;
+  box-shadow: $shadow;
+  margin-bottom: 2rem;
+  
+  .sectionTitle {
+    font-size: 1.8rem;
+    font-weight: 600;
+    color: $text-color;
+    margin-bottom: 1.5rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 2px solid $primary-color;
+  }
+  
+  .actionsToolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1.5rem;
+    flex-wrap: wrap;
+    gap: 1rem;
+    
+    .btnPrimary {
+      background-color: $primary-color;
+      color: white;
+      border: none;
+      padding: 0.6rem 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      border-radius: $border-radius;
+      cursor: pointer;
+      transition: $transition;
+      font-weight: 500;
+      
+      &:hover {
+        background-color: darken($primary-color, 10%);
+      }
+      
+      svg {
+        font-size: 1.2rem;
+      }
+    }
+    
+    .btnSecondary {
+      background-color: white;
+      color: $text-color;
+      border: 1px solid $border-color;
+      padding: 0.6rem 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      border-radius: $border-radius;
+      cursor: pointer;
+      transition: $transition;
+      
+      &:hover {
+        background-color: darken(white, 5%);
+      }
+      
+      &:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+      }
+      
+      .iconSpin {
+        animation: spin 1s linear infinite;
+      }
+      
+      @keyframes spin {
+        from { transform: rotate(0deg); }
+        to { transform: rotate(360deg); }
+      }
+    }
+    
+    .searchForm {
+      display: flex;
+      align-items: center;
+      flex-grow: 1;
+      max-width: 400px;
+      margin-left: auto;
+      
+      input {
+        flex-grow: 1;
+        border: 1px solid $border-color;
+        border-radius: $border-radius 0 0 $border-radius;
+        padding: 0.6rem 1rem;
+        outline: none;
+        transition: $transition;
+        
+        &:focus {
+          border-color: $primary-color;
+          box-shadow: 0 0 0 2px rgba($primary-color, 0.2);
+        }
+      }
+      
+      .btnSearch {
+        background-color: $primary-color;
+        color: white;
+        border: none;
+        border-radius: 0 $border-radius $border-radius 0;
+        padding: 0.6rem 1rem;
+        cursor: pointer;
+        transition: $transition;
+        
+        &:hover {
+          background-color: darken($primary-color, 10%);
+        }
+        
+        &:disabled {
+          opacity: 0.6;
+          cursor: not-allowed;
+        }
+      }
+    }
+  }
+  
+  .errorContainer {
+    padding: 2rem;
+    text-align: center;
+    border: 1px solid $border-color;
+    border-radius: $border-radius;
+    background-color: white;
+    
+    .errorMessage {
+      color: $error-color;
+      margin-bottom: 1rem;
+      font-weight: 500;
+    }
+    
+    .retryButton {
+      background-color: $primary-color;
+      color: white;
+      border: none;
+      padding: 0.6rem 1.5rem;
+      border-radius: $border-radius;
+      cursor: pointer;
+      transition: $transition;
+      
+      &:hover {
+        background-color: darken($primary-color, 10%);
+      }
+    }
+  }
+}
+
+// Form Modal Styling
+.productForm {
+  display: flex;
+  flex-direction: column;
+  gap: 1.2rem;
+  
+  .imgWrapper {
+    margin-top: 1rem;
+    
+    .uploadIcon {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 120px;
+      border: 2px dashed $border-color;
+      border-radius: $border-radius;
+      cursor: pointer;
+      transition: $transition;
+      margin-bottom: 1rem;
+      
+      &:hover {
+        border-color: $primary-color;
+        background-color: rgba($primary-color, 0.05);
+      }
+      
+      svg {
+        font-size: 2.5rem;
+        color: $primary-color;
+        margin-bottom: 0.5rem;
+      }
+      
+      span {
+        color: $text-light;
+        font-size: 0.9rem;
+      }
+    }
+    
+    .fileInputControl {
+      input[type="file"] {
+        width: 0.1px;
+        height: 0.1px;
+        opacity: 0;
+        overflow: hidden;
+        position: absolute;
+        z-index: -1;
+      }
+      
+      label {
+        color: $text-color;
+        margin-bottom: 0.5rem;
+        display: block;
+        font-weight: 500;
+      }
+    }
+    
+    .previewContainer {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1rem;
+      margin-top: 1rem;
+      
+      img {
+        max-width: 100%;
+        max-height: 200px;
+        border-radius: $border-radius;
+        border: 1px solid $border-color;
+        object-fit: contain;
+      }
+      
+      .btnDanger {
+        background-color: $error-color;
+        color: white;
+        border: none;
+        padding: 0.4rem 0.8rem;
+        border-radius: $border-radius;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 0.3rem;
+        transition: $transition;
+        font-size: 0.9rem;
+        
+        &:hover {
+          background-color: darken($error-color, 10%);
+        }
+        
+        svg {
+          font-size: 1.1rem;
+        }
+      }
+      
+      .btnSm {
+        padding: 0.4rem 0.8rem;
+        font-size: 0.9rem;
+      }
+    }
+  }
+  
+  .uploadProgress {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-top: 1rem;
+    padding: 0.8rem;
+    background-color: rgba($primary-color, 0.05);
+    border-radius: $border-radius;
+    border-left: 3px solid $primary-color;
+    
+    span {
+      color: $text-color;
+      font-size: 0.9rem;
+    }
+  }
+}
+
+// Responsive adjustments
+@media (max-width: 768px) {
+  .productsContainer {
+    padding: 1rem;
+    
+    .actionsToolbar {
+      flex-direction: column;
+      align-items: stretch;
+      
+      .searchForm {
+        max-width: 100%;
+        margin-left: 0;
+      }
+    }
+  }
+}
+
+// Fix for the LoadingSpinner
+.loadingSpinner {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 200px;
+  
+  &.small {
+    min-height: 20px;
+    
+    .spinner {
+      width: 20px;
+      height: 20px;
+      border-width: 2px;
+    }
+  }
+  
+  .spinner {
+    width: 40px;
+    height: 40px;
+    border: 4px solid rgba($primary-color, 0.3);
+    border-radius: 50%;
+    border-top-color: $primary-color;
+    animation: spin 1s ease-in-out infinite;
+  }
+}

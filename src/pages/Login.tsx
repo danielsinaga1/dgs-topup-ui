@@ -1,11 +1,12 @@
-import LoginBox from "../component/Admin/login/Login";
 
+import LoginBox from '../component/Admin/login/Login';
+import classes from '../component/Admin/login/Login.module.scss'
 
 function Login() {
   return (
-    <section>
+    <div className={classes.loginPage}>
       <LoginBox />
-    </section>
+    </div>
   );
 }
 

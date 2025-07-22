@@ -1,8 +1,10 @@
-@use "../../../scss/abstracts/" as *;
+@use "../../../../scss/abstracts/index" as *;
+@use "../../../../scss/global" as *;
+// @use "@abstracts/index" as *;
 
 .card {
   @include flex(stretch, flex-start);
-  background-color: var(--bgc);
+  background-color: var(--card-bgc);
   border-radius: $mediumBorderRadius;
   box-shadow: $mainBoxShadow;
   padding: 1rem 2rem;

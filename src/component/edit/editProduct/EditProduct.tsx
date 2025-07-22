@@ -1,12 +1,13 @@
 import React from "react";
-import Card from "../../UI/card/Card";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { IProductsTable as Props } from "../../../interfaces/Itable";
+import { IProductTable as Props } from "../../../interfaces/Itable";
 import classes from "./EditProduct.module.scss";
 import { Icon } from "@iconify/react";
-import Button from "../../UI/button/Button";
-import Input from "../../UI/input/Input";
+import Card from "../../Admin/UI/card/Card";
+import Input from "../../Admin/UI/input/Input";
+import Button from "../../Admin/UI/button/Button";
+
 const EditProduct: React.FC<{ product?: Props }> = (props) => {
   const { t } = useTranslation();
   return (
@@ -16,7 +17,7 @@ const EditProduct: React.FC<{ product?: Props }> = (props) => {
           <div className={classes.img_wrapper}>
             <img
               className={classes.pic}
-              src={props.product?.pic}
+              src={props.product?.imagePath}
               alt="product pic"
             />
           </div>
@@ -24,7 +25,13 @@ const EditProduct: React.FC<{ product?: Props }> = (props) => {
             <div>
               <div className={classes.title}>{t("proName")}</div>
               <div className={classes.value}>
-                {t(`${props.product?.product}`)}
+                {t(`${props.product?.name}`)}
+              </div>
+            </div>
+             <div>
+              <div className={classes.title}>{t("slug")}</div>
+              <div className={classes.value}>
+                {t(`${props.product?.slug}`)}
               </div>
             </div>
             <div>
@@ -36,13 +43,7 @@ const EditProduct: React.FC<{ product?: Props }> = (props) => {
             <div>
               <div className={classes.title}>{t("price")}</div>
               <div className={classes.value}>
-                {t(`${props.product?.price}`)}
-              </div>
-            </div>
-            <div>
-              <div className={classes.title}>{t("inventoryCount")}</div>
-              <div className={classes.value}>
-                {t(`${props.product?.inventory}`)}
+                {t(`${props.product?.publisher}`)}
               </div>
             </div>
           </div>
@@ -71,7 +72,7 @@ const EditProduct: React.FC<{ product?: Props }> = (props) => {
               </div>
               <img
                 className={classes.pic}
-                src={props.product?.pic}
+                src={props.product?.imagePath}
                 alt="product pic"
               />
             </div>
@@ -83,8 +84,13 @@ const EditProduct: React.FC<{ product?: Props }> = (props) => {
               <Input
                 id="proName"
                 type="text"
-                placeholder={props.product?.product}
+                placeholder={props.product?.name}
               />
+               <Input
+                id="slug"
+                type="text"
+                placeholder={props.product?.slug}/>
+
               <Input
                 id="category"
                 type="text"
@@ -93,13 +99,9 @@ const EditProduct: React.FC<{ product?: Props }> = (props) => {
               <Input
                 id="price"
                 type="text"
-                placeholder={props.product?.price}
+                placeholder={props.product?.publisher}
               />
-              <Input
-                id="inventoryCount"
-                type="number"
-                placeholder={props.product?.inventory.toString()}
-              />
+             
               <div className={classes.btn__wrapper}>
                 <Link to="/products">
                   <Button type="submit">{t("upload")}</Button>

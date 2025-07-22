@@ -22,7 +22,7 @@ function LangBox() {
   };
   useEffect(() => {
     document.documentElement.dir = lang === "en" ? "ltr" : "rtl";
-    document.documentElement.lang = lang === "en" ? "en" : "fa";
+    document.documentElement.lang = lang === "en" ? "en" : "id";
   }, [lang]);
   const checkIfClickedOutside = useCallback(() => {
     // If the menu is open and the clicked target is not within the menu,
@@ -57,11 +57,11 @@ function LangBox() {
         </div>
         <div
           onClick={() => {
-            langCtx.toggleLanguage("fa");
+            langCtx.toggleLanguage("id");
             showBoxHandler();
           }}
         >
-          Farsi (fa)
+          Indonesia (id)
         </div>
       </div>
     </div>

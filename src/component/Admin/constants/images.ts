@@ -1,4 +1,4 @@
-import logo from "../../../assets/img/mgstore-logo-2.jpg"
+import logo from "../../../assets/img/mg-store-admin.png"
 import avatar from "../../../assets/login/avatar.jpg"
 import logKey from "../../../assets/login/Reset password-pana.svg"
 import dashboard from "../../../assets/login/Revenue-cuate.svg"
