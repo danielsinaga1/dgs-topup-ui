@@ -10,6 +10,8 @@ import LoadingSpinner from "../UI/loadingSpinner/LoadingSpinner";
 import FormModal from "../UI/formModal/FormModal";
 import Input from "../UI/input/Input";
 import { customersHeader } from "../constants/tables";
+import { api } from "../../../api/apiClient";
+import classes from "./Customers.module.scss";
 
 // Types
 interface User {
@@ -33,14 +35,7 @@ interface FormData {
   email: string;
 }
 
-interface ApiResponse {
-  success?: boolean;
-  data?: any[];
-  message?: string;
-}
-
 // Constants
-const API_URL = "http://localhost:8005/api/users";
 const TABLE_LIMIT = 10;
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -60,52 +55,6 @@ const FORM_FIELDS: FormField[] = [
     required: true,
   },
 ];
-
-// Custom hooks
-const useAuthToken = () => {
-  const { t } = useTranslation();
-  
-  return useCallback(() => {
-    const token = localStorage.getItem("jwt_token");
-    if (!token) {
-      throw new Error(t("noAccessToken"));
-    }
-    return token;
-  }, [t]);
-};
-
-const useApiCall = () => {
-  const getAuthToken = useAuthToken();
-  
-  return useCallback(
-    async (url: string, options: { method?: string; body?: any; headers?: Record<string, string> } = {}) => {
-      const { method = "GET", body, headers = {} } = options;
-      
-      const token = getAuthToken();
-      const finalHeaders = {
-        Authorization: `Bearer ${token}`,
-        "Content-Type": "application/json",
-        ...headers,
-      };
-
-      const config: RequestInit = { 
-        method, 
-        headers: finalHeaders,
-        body: body ? JSON.stringify(body) : undefined
-      };
-
-      const response = await fetch(url, config);
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.message || `HTTP Error: ${response.status}`);
-      }
-      
-      return data;
-    },
-    [getAuthToken]
-  );
-};
 
 const useFormValidation = (formData: FormData) => {
   const { t } = useTranslation();
@@ -134,7 +83,6 @@ const useFormValidation = (formData: FormData) => {
 
 function Customers() {
   const { t } = useTranslation();
-  const apiCall = useApiCall();
   const formRefsObj = useRef<Record<string, React.RefObject<HTMLInputElement>>>({});
   
   // State management
@@ -170,24 +118,11 @@ function Customers() {
 
   // Optimized fetch function with better error handling
   const fetchUsers = useCallback(async () => {
-    if (isLoading) return; // Prevent duplicate requests
-    
     setIsLoading(true);
     setError(null);
-
     try {
-      const responseData: ApiResponse = await apiCall(API_URL);
-      
-      let userData: any[] = [];
-      if (Array.isArray(responseData)) {
-        userData = responseData;
-      } else if (responseData?.success && Array.isArray(responseData.data)) {
-        userData = responseData.data;
-      } else {
-        throw new Error(responseData?.message || t("invalidResponseFormat"));
-      }
-
-      setUsers(transformUserData(userData));
+      const data = await api.get<any[]>("/api/users");
+      setUsers(transformUserData(data ?? []));
     } catch (error) {
       const errorMessage = error instanceof Error ? error.message : t("unknownError");
       setError(errorMessage);
@@ -195,7 +130,7 @@ function Customers() {
     } finally {
       setIsLoading(false);
     }
-  }, [apiCall, transformUserData, t, isLoading]);
+  }, [transformUserData, t]);
 
   // Initial data fetch
   useEffect(() => {
@@ -243,18 +178,10 @@ function Customers() {
     setIsSubmitting(true);
 
     try {
-      const userData = {
-        ...formData,
-        password: "defaultPassword123" // TODO: Handle password generation properly
-      };
-
-      await apiCall(API_URL, { 
-        method: "POST", 
-        body: userData
-      });
-
+      const userData = { ...formData, password: "defaultPassword123" };
+      await api.post("/api/users", userData);
       toast.success(t("customerAddedSuccessfully"));
-      await fetchUsers(); // Refresh data
+      await fetchUsers();
       toggleModal();
       resetForm();
     } catch (error) {
@@ -263,27 +190,27 @@ function Customers() {
     } finally {
       setIsSubmitting(false);
     }
-  }, [formData, isFormValid, isSubmitting, apiCall, fetchUsers, toggleModal, resetForm, t, focusFirstErrorField]);
+  }, [formData, isFormValid, isSubmitting, fetchUsers, toggleModal, resetForm, t, focusFirstErrorField]);
 
   // Memoized components
   const actionButtons = useMemo(() => (
-    <div className="actions-toolbar">
-      <Button 
-        type="button" 
-        onClick={toggleModal} 
-        className="btn-primary"
+    <div className={classes.actionsToolbar}>
+      <Button
+        type="button"
+        onClick={toggleModal}
+        className={classes.btnPrimary}
         disabled={isLoading}
       >
         <Icon icon="mdi:plus" /> {t("addCustomer")}
       </Button>
 
-      <Button 
-        type="button" 
-        onClick={fetchUsers} 
-        className="btn-secondary" 
+      <Button
+        type="button"
+        onClick={fetchUsers}
+        className={classes.btnSecondary}
         disabled={isLoading}
       >
-        <Icon icon="mdi:sync" className={isLoading ? "icon-spin" : ""} />
+        <Icon icon="mdi:sync" className={isLoading ? classes.iconSpin : ""} />
         {isLoading ? t("synchronizing") : t("synchronize")}
       </Button>
     </div>
@@ -294,9 +221,9 @@ function Customers() {
 
     if (error) {
       return (
-        <div className="error-container">
-          <div className="error-message">{t("errorLoadingCustomers")}: {error}</div>
-          <Button type="button" onClick={fetchUsers} className="retry-button">
+        <div className={classes.errorContainer}>
+          <div className={classes.errorMessage}>{t("errorLoadingCustomers")}: {error}</div>
+          <Button type="button" onClick={fetchUsers} className={classes.retryButton}>
             <Icon icon="mdi:refresh" /> {t("tryAgain")}
           </Button>
         </div>
@@ -317,9 +244,9 @@ function Customers() {
         confirmDisabled={isSubmitting || !isFormValid}
         confirmText={isSubmitting ? t("submitting") : t("addCustomer")}
       >
-        <form onSubmit={handleSubmitCustomer} className="product-form" noValidate>
+        <form onSubmit={handleSubmitCustomer} className={classes.productForm} noValidate>
           {FORM_FIELDS.map((field) => (
-            <div key={field.id} className="form-field">
+            <div key={field.id} className={classes.formField}>
               <Input
                 ref={formRefsObj.current[field.id]}
                 id={field.id}
@@ -331,9 +258,6 @@ function Customers() {
                 value={formData[field.id]}
                 error={formErrors[field.id]}
               />
-              {formErrors[field.id] && (
-                <div className="error-text">{formErrors[field.id]}</div>
-              )}
             </div>
           ))}
         </form>
@@ -342,9 +266,9 @@ function Customers() {
   }, [showModal, handleSubmitCustomer, toggleModal, isSubmitting, isFormValid, formData, formErrors, t]);
 
   return (
-    <section className="customers-container">
+    <section className={classes.customersContainer}>
       {actionButtons}
-      <h2 className="section-title">{t("customers")}</h2>
+      <h2 className={classes.sectionTitle}>{t("customers")}</h2>
       {tableComponent}
       {formModal}
     </section>

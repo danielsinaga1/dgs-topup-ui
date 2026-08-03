@@ -2,6 +2,9 @@ import React, { useReducer, useMemo, useCallback, useRef, useEffect } from "reac
 import { useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { toast } from "react-toastify";
+import { motion } from "framer-motion";
+import { Icon } from "@iconify/react";
+import { api } from "../api/apiClient";
 
 import { gameData, paymentMethods } from './data';
 import AccordionPaymentOptions from './Admin/UI/Accordion/AccordionPaymentOptions';
@@ -16,12 +19,10 @@ import { INominalOptionTable } from "../interfaces/Itable";
 
 // API Configuration
 const API_CONFIG = {
-  BASE_URL: "http://localhost:8005/api",
   ENDPOINTS: {
-    NOMINAL_OPTIONS: "/nominal-options",
-    ORDERS: "/orders"
-  },
-  TIMEOUT: 10000
+    NOMINAL_OPTIONS: "/api/nominal-options",
+    ORDERS: "/api/orders"
+  }
 } as const;
 
 // Action Types - using enum for better type safety
@@ -306,55 +307,13 @@ export const validateForm = (formState: FormState): string[] => {
   return errors;
 };
 
-// Enhanced API helper with timeout
-const apiCall = async (
-  url: string, 
-  method: string = 'GET', 
-  body?: any,
-  headers: Record<string, string> = {}
-): Promise<any> => {
-  const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), API_CONFIG.TIMEOUT);
-
-  const defaultHeaders = {
-    'Content-Type': 'application/json',
-    ...headers
-  };
-
-  try {
-    const response = await fetch(url, {
-      method,
-      headers: defaultHeaders,
-      body: body ? JSON.stringify(body) : undefined,
-      signal: controller.signal
-    });
-
-    clearTimeout(timeoutId);
-
-    if (!response.ok) {
-      throw new Error(`HTTP error! status: ${response.status}`);
-    }
-
-    return await response.json();
-  } catch (error) {
-    clearTimeout(timeoutId);
-    
-    if (error === 'AbortError') {
-      throw new Error('Request timeout');
-    }
-    
-    console.error('API call error:', error);
-    throw error;
-  }
-};
-
 // Enhanced GameInfo component with payment integration
 const GameInfo: React.FC<{ 
   game: GameItem; 
   selectedPrice: number; 
   selectedPaymentMethod: PaymentMethod | undefined;
   paymentGroups: PaymentGroup[];
-}> = React.memo(({ game, selectedPrice, selectedPaymentMethod, paymentGroups }) => {
+}> = React.memo(({ game, selectedPrice, selectedPaymentMethod }) => {
   const { t } = useTranslation();
 
   const paymentSummary: PaymentSummary = useMemo(() => {
@@ -526,15 +485,18 @@ const GameInfo: React.FC<{
         </div>
 
         {/* Help Section */}
-        <div className={classes.help_section}>
+        <div className={classes.help_section} role="button" tabIndex={0}>
           <div className={classes.help_content}>
-            <div className={classes.help_icon}>🎧</div>
+            <div className={classes.help_icon}>
+              <Icon icon="ph:headset-bold" width="28" height="28" />
+            </div>
             <div className={classes.help_text}>
               <h4 className={classes.help_title}>{t("Need Help?")}</h4>
               <p className={classes.help_description}>
                 {t("You can contact admin here.")}
               </p>
             </div>
+            <Icon icon="ph:arrow-up-right-bold" width="20" height="20" />
           </div>
         </div>
       </section>
@@ -625,20 +587,12 @@ const GameDetail: React.FC = () => {
   const fetchNominalOptions = useCallback(async () => {
     dispatch(formActions.setLoading(true));
     dispatch(formActions.setError(null));
-    
     try {
-      const url = `${API_CONFIG.BASE_URL}${API_CONFIG.ENDPOINTS.NOMINAL_OPTIONS}`;
-      const response = await apiCall(url);
-      
-      if (response?.success && Array.isArray(response.data)) {
-        dispatch(formActions.setNominalOptions(response.data));
-      } else {
-        throw new Error(response?.message || t("invalidResponseFormat"));
-      }
+      const data = await api.get<INominalOptionTable[]>(API_CONFIG.ENDPOINTS.NOMINAL_OPTIONS);
+      dispatch(formActions.setNominalOptions(data ?? []));
     } catch (error) {
       const errorMessage = error instanceof Error ? error.message : t("unknownError");
       dispatch(formActions.setError(errorMessage));
-      console.error("Error fetching nominal options:", error);
     } finally {
       dispatch(formActions.setLoading(false));
     }
@@ -725,6 +679,11 @@ const GameDetail: React.FC = () => {
     fetchNominalOptions();
   }, [fetchNominalOptions]);
 
+  // Scroll ke atas saat membuka halaman detail (atau saat ganti game)
+  useEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: "auto" });
+  }, [numericId]);
+
   // Early return for missing game
   if (!game) {
     return (
@@ -810,9 +769,24 @@ const GameDetail: React.FC = () => {
                     t={t}
                   />
                 ) : (
-                  <div className="row row-cols-2">
+                  <motion.div
+                    className="row row-cols-2"
+                    initial="hidden"
+                    animate="visible"
+                    variants={{
+                      hidden: {},
+                      visible: { transition: { staggerChildren: 0.06 } }
+                    }}
+                  >
                     {optionsToDisplay.map((option, index) => (
-                      <div key={option.id} className="col mb-3">
+                      <motion.div
+                        key={option.id}
+                        className="col mb-3"
+                        variants={{
+                          hidden: { opacity: 0, y: 16 },
+                          visible: { opacity: 1, y: 0, transition: { duration: 0.35, ease: "easeOut" } }
+                        }}
+                      >
                         <NominalOption
                           option={option}
                           isSelected={state.form.selectedNominal}
@@ -821,9 +795,9 @@ const GameDetail: React.FC = () => {
                           disabled={state.isLoading}
                           animationDelay={index * 100}
                         />
-                      </div>
+                      </motion.div>
                     ))}
-                  </div>
+                  </motion.div>
                 )}
               </FormSection>
 
@@ -841,33 +815,53 @@ const GameDetail: React.FC = () => {
 
               <section className={`${classes.form_section_container} ${classes.clear}`}>
                 <div className={classes.actions_container}>
-                  <button
-                    type="button"
-                    onClick={handlers.handleResetForm}
-                    className="btn btn-outline-secondary me-2"
-                    disabled={state.isLoading}
-                  >
-                    <i className="fas fa-undo"></i> {t("Reset")}
-                  </button>
-                  
-                  <button 
-                    type="submit" 
-                    className="btn btn-primary"
-                    disabled={state.isLoading}
-                  >
-                    {state.isLoading ? (
-                      <>
-                        <span className="spinner-border spinner-border-sm me-2" role="status">
-                          <span className="visually-hidden">Loading...</span>
-                        </span>
-                        {t("Processing")}
-                      </>
-                    ) : (
-                      <>
-                        <i className="fas fa-cart-arrow-down"></i> {t("Order Now")}
-                      </>
-                    )}
-                  </button>
+                  <div className={classes.trust_row}>
+                    <span className={classes.trust_pill}>
+                      <Icon icon="ph:lock-key-fill" width="14" height="14" />
+                      {t("256-bit Encrypted")}
+                    </span>
+                    <span className={classes.trust_pill}>
+                      <Icon icon="ph:shield-check-fill" width="14" height="14" />
+                      {t("Transaksi Aman")}
+                    </span>
+                    <span className={classes.trust_pill}>
+                      <Icon icon="ph:lightning-fill" width="14" height="14" />
+                      {t("Instant Process")}
+                    </span>
+                  </div>
+
+                  <div className={classes.actions_row}>
+                    <button
+                      type="button"
+                      onClick={handlers.handleResetForm}
+                      className="btn btn-outline-secondary"
+                      disabled={state.isLoading}
+                    >
+                      <Icon icon="ph:arrow-counter-clockwise-bold" width="18" height="18" />
+                      {t("Reset")}
+                    </button>
+
+                    <button
+                      type="submit"
+                      className="btn btn-primary"
+                      disabled={state.isLoading}
+                    >
+                      {state.isLoading ? (
+                        <>
+                          <span className="spinner-border spinner-border-sm me-2" role="status">
+                            <span className="visually-hidden">Loading...</span>
+                          </span>
+                          {t("Processing")}
+                        </>
+                      ) : (
+                        <>
+                          <Icon icon="ph:lightning-fill" width="18" height="18" />
+                          {t("Bayar Sekarang")}
+                          <Icon icon="ph:arrow-right-bold" width="18" height="18" />
+                        </>
+                      )}
+                    </button>
+                  </div>
                 </div>
               </section>
             </form>

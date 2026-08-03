@@ -3,4 +3,6 @@ export interface IsummData {
   text: string;
   amount: string;
   currency: string;
+  accent: string;
+  trend?: string;
 }

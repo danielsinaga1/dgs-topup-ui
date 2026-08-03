@@ -1,6 +1,8 @@
 import React, { memo } from 'react';
+import { Icon } from '@iconify/react';
 import styles from './GameBanner.module.scss';
 import gameBannerImage from '../assets/img/background-banner.jpg'; // Default background image
+
 interface GameBannerProps {
   gameLogo: string;
   features: string[];
@@ -9,20 +11,21 @@ interface GameBannerProps {
   backgroundImage?: string;
 }
 
+const FEATURE_ICONS = [
+  { name: 'ph:lightning-fill', cls: 'lightning' },
+  { name: 'ph:shield-check-fill', cls: 'circle' },
+  { name: 'ph:check-circle-fill', cls: 'check' }
+] as const;
+
 const FeatureIcon = ({ index }: { index: number }) => {
-  let iconClassName = styles.feature_icon;
-  
-  if (index === 0) {
-    iconClassName += ' ' + styles.lightning;
-  } else if (index === 1) {
-    iconClassName += ' ' + styles.circle;
-  } else {
-    iconClassName += ' ' + styles.check;
-  }
-  
-  const icon = index === 0 ? '⚡' : index === 1 ? '●' : '✓';
-  
-  return <span className={iconClassName}>{icon}</span>;
+  const conf = FEATURE_ICONS[index] ?? FEATURE_ICONS[2];
+  const iconClassName = `${styles.feature_icon} ${styles[conf.cls]}`;
+
+  return (
+    <span className={iconClassName}>
+      <Icon icon={conf.name} width="14" height="14" />
+    </span>
+  );
 };
 
 const GameBanner: React.FC<GameBannerProps> = memo(({
@@ -32,15 +35,17 @@ const GameBanner: React.FC<GameBannerProps> = memo(({
   publisher,
   backgroundImage,
 }) => {
-  const bannerStyle = backgroundImage ? {
-    backgroundImage: `linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.5)), url(${gameBannerImage})`
-  } : {};
-
+  const bgUrl = backgroundImage || gameBannerImage;
 
   return (
     <div className={styles.game_banner}>
       {/* Banner Hero Section */}
-      <div className={styles.game_banner_hero} style={bannerStyle}>
+      <div className={styles.game_banner_hero}>
+        {/* Blurred cover-art backdrop (own layer so blur doesn't affect overlays) */}
+        <div
+          className={styles.hero_bg}
+          style={{ backgroundImage: `url(${bgUrl})` }}
+        />
         <div className={styles.hero_content}>
           <div className={styles.hero_text}></div>
         </div>

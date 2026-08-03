@@ -1,27 +1,46 @@
-import React from "react";
+import React, { CSSProperties } from "react";
 import { useTranslation } from "react-i18next";
 import { IsummData as Props } from "../../../interfaces/IsummData";
 import { Icon } from "@iconify/react";
 import classes from "./SummaryBox.module.scss";
-import Card from "../UI/card/Card";
-const SummaryBox: React.FC<{ item: Props }> = (props) => {
+
+const SummaryBox: React.FC<{ item: Props }> = ({ item }) => {
   const { t } = useTranslation();
+
   return (
-    <div className={classes.summary__box}>
-      <Card>
-        <div className={classes.summary__box__wrapper}>
-          <div className={classes.summary__box__icon}>
-            <Icon icon={props.item.icon} width="56" />
+    <div
+      className={classes.card}
+      style={{ "--accent": item.accent } as CSSProperties}
+    >
+      <div className={classes.accent_bar} />
+
+      <div className={classes.content}>
+        <div className={classes.top}>
+          <div className={classes.icon_wrap}>
+            <Icon icon={item.icon} width="26" />
           </div>
-          <div className={classes.summary__box__info}>
-            <p>{t(props.item.text)}</p>
-            <div className={classes.summary__box__info__amount}>
-              <h4>{t(props.item.amount)}</h4>
-              <sup>{t(props.item.currency)}</sup>
-            </div>
+          {item.trend && (
+            <span className={classes.trend}>
+              <Icon icon="solar:arrow-up-bold" width="12" />
+              {item.trend}
+            </span>
+          )}
+        </div>
+
+        <div className={classes.info}>
+          <p className={classes.label}>{t(item.text)}</p>
+          <div className={classes.amount_row}>
+            {item.currency && (
+              <span className={classes.currency}>{t(item.currency)}</span>
+            )}
+            <span className={classes.amount}>{t(item.amount)}</span>
           </div>
         </div>
-      </Card>
+      </div>
+
+      <div className={classes.bg_icon}>
+        <Icon icon={item.icon} width="90" />
+      </div>
     </div>
   );
 };

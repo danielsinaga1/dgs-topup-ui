@@ -1,12 +1,12 @@
 @use "../../../scss/abstracts/" as *;
-.summary {
-  margin: 2rem 0;
 
-  &__box {
-    @include flex(center, space-between);
-    flex-wrap: wrap;
-    margin-top: 1rem;
-    margin-right: -1rem;
-    margin-left: -1rem;
-  }
+.summary {
+  margin: 1.5rem 0 2rem;
+}
+
+.summary__box {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 1.25rem;
+  margin-top: 1rem;
 }

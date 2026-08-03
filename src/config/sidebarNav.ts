@@ -99,6 +99,64 @@ const sidebarNav: NavItem[] = [
     icon: "ic:round-inventory",
     text: "Inventory",
   },
+  {
+    id: 'paymentMethods',
+    link: "/admin/payment-methods",
+    section: "paymentMethods",
+    icon: "solar:card-bold",
+    text: "Payment Methods",
+  },
+  {
+    id: 'banners',
+    link: "/admin/banners",
+    section: "banners",
+    icon: "solar:gallery-wide-bold",
+    text: "Banners & Promo",
+  },
+  {
+    id: 'reports',
+    link: "/admin/reports",
+    section: "reports",
+    icon: "solar:document-text-bold",
+    text: "Reports",
+  },
+  {
+    id: 'notifications',
+    link: "/admin/notifications",
+    section: "notifications",
+    icon: "solar:bell-bold",
+    text: "Notifications",
+  },
+  {
+    id: 'rbac',
+    section: "rbac",
+    icon: "mdi:shield-account",
+    text: "Access Control",
+    isTree: true,
+    children: [
+      {
+        id: 'rbac-roles',
+        section: 'rbacRoles',
+        icon: 'mdi:account-key',
+        link: '/admin/rbac/roles',
+        text: 'Roles',
+      },
+      {
+        id: 'rbac-permissions',
+        section: 'rbacPermissions',
+        icon: 'mdi:shield-key',
+        link: '/admin/rbac/permissions',
+        text: 'Permissions',
+      },
+    ],
+  },
+  {
+    id: 'settings',
+    link: "/admin/settings",
+    section: "settings",
+    icon: "solar:settings-bold",
+    text: "Settings",
+  },
 ];
 
 export default sidebarNav;

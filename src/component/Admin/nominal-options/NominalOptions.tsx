@@ -9,9 +9,9 @@ import CustomTable from "../tables/customTable/CustomTable";
 import FormModal from "../UI/formModal/FormModal";
 import Input from "../UI/input/Input";
 import Button from "../UI/button/Button";
-import classes from "./NominalOptions.module.scss"; // Import CSS modules
+import classes from "./NominalOptions.module.scss";
+import { api } from "../../../api/apiClient";
 
-const API_URL = "http://localhost:8005/api/nominal-options"; // Adjust the API URL as needed
 const TABLE_LIMIT = 10;
 
 // Form field configuration for easy maintenance
@@ -82,69 +82,19 @@ function NominalOptions() {
     formRefsObj.current.image = React.createRef();
   }, []);
 
-  // Get authentication token
-  const getAuthToken = useCallback(() => {
-    const token = localStorage.getItem("jwt_token");
-    if (!token) {
-      setError(t("noAccessToken"));
-      return null;
-    }
-    return token;
-  }, [t]);
-
-  // API call helper
-  const apiCall = useCallback(async (
-    url: string, 
-    method: string, 
-    body?: FormData | string, 
-    contentType?: string
-  ) => {
-    const token = getAuthToken();
-    if (!token) return null;
-
-    const headers: Record<string, string> = {
-      Authorization: `Bearer ${token}`
-    };
-
-    if (contentType) {
-      headers["Content-Type"] = contentType;
-    }
-    
-    const response = await fetch(url, {
-      method,
-      headers,
-      body
-    });
-
-    const data = await response.json();
-    
-    if (!response.ok) {
-      throw new Error(data.message || `Error: ${response.status}`);
-    }  
-    return data;
-    
-  }, [getAuthToken]);
-
   // Fetch nominalOptions from API
   const fetchNominalOptions = useCallback(async () => {
     setIsLoading(true);
     setError(null);
-    
     try {
-      const responseData = await apiCall(API_URL, "GET", undefined, "application/json");
-      console.log("Fetched Nominal Options:", responseData);
-      if (responseData?.success && Array.isArray(responseData.data)) {
-        setNominalOptions(responseData.data);  
-      } else {
-        throw new Error(responseData?.message || t("invalidResponseFormat"));
-      }
+      const data = await api.get<INominalOptionTable[]>("/api/nominal-options");
+      setNominalOptions(data ?? []);
     } catch (error) {
-      console.error("Error fetching Nominal Options:", error);
       setError(error instanceof Error ? error.message : t("unknownError"));
     } finally {
       setIsLoading(false);
     }
-  }, [apiCall, t]);
+  }, [t]);
 
   // Load nominalOptions on component mount
   useEffect(() => {
@@ -219,35 +169,18 @@ function NominalOptions() {
     }
     
     setIsSubmitting(true);
-    
     try {
-      // Create FormData for multipart/form-data
-      const formDataToSend = new FormData();
-      
-      // Add all fields to FormData
-      Object.entries(formData).forEach(([key, value]) => {
-        if (value !== null && value !== undefined) {
-          formDataToSend.append(key, value);
-        }
-      });
-      
-      const responseData = await apiCall(API_URL, "POST", formDataToSend);
-
-      if (responseData?.success) {
-        toast.success(t("productAddedSuccessfully"));
-        fetchNominalOptions();
-        toggleModal();
-        resetForm();
-      } else {
-        throw new Error(responseData?.message || t("failedToAddNominalOptions"));
-      }
+      await api.post("/api/nominal-options", formData);
+      toast.success(t("productAddedSuccessfully"));
+      fetchNominalOptions();
+      toggleModal();
+      resetForm();
     } catch (error) {
-      console.error("Error adding nominal options:", error);
       toast.error(error instanceof Error ? error.message : t("failedToAddNominalOptions"));
     } finally {
       setIsSubmitting(false);
     }
-  }, [formData, formErrors, validateForm, apiCall, fetchNominalOptions, toggleModal, resetForm, t]);
+  }, [formData, formErrors, validateForm, fetchNominalOptions, toggleModal, resetForm, t]);
 
   // Handle form submission
   const handleFormSubmit = useCallback((e: FormEvent) => {

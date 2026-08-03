@@ -1,11 +1,18 @@
+// =============================================================
+//  AccordionPaymentOptions — Gamified Energy
+//  Dark surfaces, plasma-charge selection, brand-color hover
+// =============================================================
+
 .accordion_payment_container {
   margin-bottom: 2rem;
-  
+  font-family: var(--tp-font-body);
+  color: var(--tp-text-primary);
+
   &.compact {
     .method_item {
       padding: 0.75rem;
     }
-    
+
     .method_pricing {
       font-size: 0.875rem;
     }
@@ -13,55 +20,81 @@
 }
 
 .payment_accordion {
-  margin-bottom: 1.5rem;
-  
+  margin-bottom: 1rem;
+
   &:last-child {
     margin-bottom: 0;
   }
 }
 
 .payment_card {
-  border-radius: 12px;
+  border-radius: var(--tp-r-lg);
   overflow: hidden;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
-  border: 1px solid #e2e8f0;
-  transition: box-shadow 0.3s ease;
-  
+  border: 1px solid var(--tp-border);
+  background: var(--tp-bg-1);
+  transition: border-color 0.25s ease, box-shadow 0.25s ease;
+
   &:hover {
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+    border-color: var(--tp-border-strong);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
   }
 }
 
 .card_header {
   padding: 0;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  border-bottom: none;
+  background: var(--tp-bg-2);
+  border-bottom: 1px solid var(--tp-border);
+  position: relative;
+
+  // top plasma seam reveals on expanded
+  &::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: var(--tp-plasma);
+    opacity: 0;
+    transition: opacity 0.3s ease;
+  }
 }
 
 .accordion_header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 1.25rem 1.5rem;
+  padding: 1.1rem 1.25rem;
+  font-family: var(--tp-font-display);
   font-weight: 600;
-  color: #ffffff;
+  color: var(--tp-text-primary);
   cursor: pointer;
-  transition: all 0.3s ease;
-  
+  transition: background 0.25s ease, color 0.25s ease;
+
   &:hover:not(.disabled) {
-    background: rgba(255, 255, 255, 0.1);
+    background: rgba(15, 15, 26, 0.025);
   }
-  
+
   &.disabled {
-    opacity: 0.6;
+    opacity: 0.5;
     cursor: not-allowed;
   }
-  
+
   .toggle_icon {
-    transition: transform 0.3s ease;
-    
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: var(--tp-r-pill);
+    background: rgba(15, 15, 26, 0.05);
+    color: var(--tp-cyan);
+    transition: transform 0.3s ease, background 0.25s ease;
+
     &.expanded {
       transform: rotate(180deg);
+      background: var(--tp-magenta-soft);
+      color: var(--tp-magenta);
     }
   }
 }
@@ -72,6 +105,7 @@
   align-items: center;
   width: 100%;
   margin-right: 1rem;
+  gap: 1rem;
 }
 
 .header_main {
@@ -81,7 +115,8 @@
 
 .group_icon {
   margin-right: 0.75rem;
-  opacity: 0.9;
+  color: var(--tp-magenta);
+  opacity: 0.95;
 }
 
 .header_text {
@@ -90,155 +125,209 @@
 }
 
 .group_title {
-  font-size: 1.1rem;
-  font-weight: 600;
+  font-size: 1rem;
+  font-weight: 700;
   line-height: 1.2;
+  letter-spacing: -0.01em;
+  color: var(--tp-text-primary);
 }
 
 .group_description {
-  font-size: 0.85rem;
-  opacity: 0.8;
-  margin-top: 0.25rem;
+  font-family: var(--tp-font-body);
+  font-size: 0.78rem;
+  color: var(--tp-text-muted);
+  margin-top: 0.2rem;
+  font-weight: 400;
 }
 
 .header_meta {
   display: flex;
   align-items: center;
+  flex-shrink: 0;
 }
 
 .methods_count {
-  font-size: 0.8rem;
-  background: rgba(255, 255, 255, 0.2);
-  padding: 0.25rem 0.5rem;
-  border-radius: 12px;
-  backdrop-filter: blur(10px);
+  font-family: var(--tp-font-body);
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--tp-cyan);
+  background: var(--tp-cyan-soft);
+  padding: 0.3rem 0.625rem;
+  border-radius: var(--tp-r-pill);
+  border: 1px solid rgba(0, 229, 255, 0.25);
 }
 
 .card_body {
-  padding: 1.5rem;
-  background: #fafafa;
+  padding: 1.25rem;
+  background: var(--tp-bg-1);
 }
 
 .no_methods {
   text-align: center;
-  padding: 3rem 1rem;
-  color: #718096;
-  
+  padding: 2.5rem 1rem;
+  color: var(--tp-text-muted);
+
   svg {
     margin-bottom: 1rem;
     opacity: 0.5;
+    color: var(--tp-warning);
   }
-  
+
   p {
     margin: 0;
-    font-size: 1rem;
+    font-size: 0.95rem;
   }
 }
 
+// =========================================================
+//  Payment method item — the centerpiece
+// =========================================================
 .method_item {
-  background: #ffffff;
-  border: 2px solid #e2e8f0;
-  border-radius: 12px;
-  padding: 1.25rem;
+  background: var(--tp-bg-2);
+  border: 1px solid var(--tp-border-strong);
+  border-radius: var(--tp-r-md);
+  padding: 1rem;
   cursor: pointer;
-  transition: all 0.3s ease;
+  transition: transform 0.2s ease, border-color 0.25s ease,
+    box-shadow 0.25s ease, background 0.25s ease;
   position: relative;
+  overflow: hidden;
   display: flex;
   align-items: flex-start;
-  
-  &:hover:not(.disabled) {
-    border-color: #667eea;
+
+  // hover: subtle cyan border + lift
+  &:hover:not(.disabled):not(.selected) {
+    border-color: rgba(0, 229, 255, 0.4);
     transform: translateY(-2px);
-    box-shadow: 0 8px 20px rgba(102, 126, 234, 0.15);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35),
+      0 0 0 1px rgba(0, 229, 255, 0.2);
   }
-  
+
+  // selected: plasma charge — animated border + scan
   &.selected {
-    border-color: #667eea;
-    background: linear-gradient(135deg, rgba(102, 126, 234, 0.05) 0%, rgba(118, 75, 162, 0.05) 100%);
-    box-shadow: 0 4px 16px rgba(102, 126, 234, 0.2);
-    
+    border-color: transparent;
+    background:
+      linear-gradient(var(--tp-bg-2), var(--tp-bg-2)) padding-box,
+      var(--tp-plasma) border-box;
+    border: 1px solid transparent;
+    box-shadow: var(--tp-shadow-glow-magenta);
+    animation: tp-charge 0.4s ease-out;
+
+    &::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        110deg,
+        transparent 30%,
+        rgba(255, 45, 123, 0.12) 50%,
+        transparent 70%
+      );
+      background-size: 200% 100%;
+      animation: tp-scan 3s ease-in-out infinite;
+      pointer-events: none;
+    }
+
     .method_name {
-      color: #667eea;
+      color: var(--tp-magenta);
       font-weight: 700;
     }
+
+    .total_value {
+      background: var(--tp-gold-grad);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
   }
-  
+
   &.disabled {
-    opacity: 0.5;
+    opacity: 0.45;
     cursor: not-allowed;
-    background: #f8f9fa;
-    
+    background: var(--tp-bg-1);
+
     &:hover {
       transform: none;
       box-shadow: none;
-      border-color: #e2e8f0;
+      border-color: var(--tp-border);
     }
   }
 }
 
 .method_content {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   width: 100%;
+  position: relative;
+  z-index: 1;
 }
 
 .method_icon {
-  margin-right: 1rem;
+  margin-right: 0.875rem;
   flex-shrink: 0;
 }
 
 .method_image {
-  width: 56px;
-  height: 56px;
+  width: 48px;
+  height: 48px;
   object-fit: contain;
-  border-radius: 8px;
-  border: 1px solid #e2e8f0;
+  border-radius: var(--tp-r-sm);
+  background: #fff;
+  padding: 4px;
+  border: 1px solid var(--tp-border-strong);
 }
 
 .method_info {
   flex: 1;
-  margin-right: 1rem;
+  margin-right: 0.875rem;
+  min-width: 0;
 }
 
 .method_name {
-  font-size: 1rem;
+  font-family: var(--tp-font-display);
+  font-size: 0.95rem;
   font-weight: 600;
-  color: #2d3748;
-  margin-bottom: 0.25rem;
+  color: var(--tp-text-primary);
+  margin-bottom: 0.2rem;
   line-height: 1.3;
+  transition: color 0.25s ease;
 }
 
 .method_description {
-  font-size: 0.875rem;
-  color: #718096;
-  margin-bottom: 0.5rem;
+  font-size: 0.78rem;
+  color: var(--tp-text-secondary);
+  margin-bottom: 0.4rem;
   line-height: 1.4;
 }
 
 .processing_time {
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  font-size: 0.8rem;
-  color: #4a5568;
+  font-size: 0.72rem;
+  color: var(--tp-text-muted);
   margin-bottom: 0.25rem;
-  
+
   svg {
-    margin-right: 0.375rem;
+    margin-right: 0.3rem;
+    color: var(--tp-cyan);
   }
 }
 
 .amount_limits {
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  font-size: 0.8rem;
-  color: #e53e3e;
-  background: rgba(229, 62, 62, 0.1);
+  font-size: 0.72rem;
+  color: var(--tp-warning);
+  background: rgba(255, 195, 77, 0.08);
   padding: 0.25rem 0.5rem;
-  border-radius: 6px;
+  border-radius: var(--tp-r-sm);
   margin-top: 0.25rem;
-  
+  border: 1px solid rgba(255, 195, 77, 0.2);
+
   svg {
-    margin-right: 0.375rem;
+    margin-right: 0.3rem;
   }
 }
 
@@ -247,25 +336,30 @@
   flex-direction: column;
   align-items: flex-end;
   text-align: right;
-  min-width: 120px;
+  min-width: 110px;
+  flex-shrink: 0;
 }
 
 .fee_amount {
   display: flex;
   flex-direction: column;
-  margin-bottom: 0.5rem;
+  margin-bottom: 0.375rem;
 }
 
 .fee_label {
-  font-size: 0.75rem;
-  color: #718096;
-  margin-bottom: 0.125rem;
+  font-size: 0.65rem;
+  color: var(--tp-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-bottom: 0.1rem;
 }
 
 .fee_value {
-  font-size: 0.875rem;
-  color: #e53e3e;
-  font-weight: 500;
+  font-family: var(--tp-font-display);
+  font-size: 0.82rem;
+  color: var(--tp-warning);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
 }
 
 .total_amount {
@@ -274,118 +368,159 @@
 }
 
 .total_label {
-  font-size: 0.75rem;
-  color: #718096;
-  margin-bottom: 0.125rem;
+  font-size: 0.65rem;
+  color: var(--tp-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-bottom: 0.1rem;
 }
 
 .total_value {
-  font-size: 1rem;
-  color: #2d3748;
+  font-family: var(--tp-font-display);
+  font-size: 1.05rem;
+  color: var(--tp-text-primary);
   font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
 }
 
 .no_fee {
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  color: #38a169;
-  font-size: 0.875rem;
-  font-weight: 500;
-  
+  color: #16a34a;
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  background: rgba(22, 163, 74, 0.08);
+  padding: 0.35rem 0.625rem;
+  border-radius: var(--tp-r-pill);
+  border: 1px solid rgba(22, 163, 74, 0.22);
+
   svg {
-    margin-right: 0.375rem;
+    margin-right: 0.3rem;
   }
 }
 
 .selection_indicator {
   position: absolute;
-  top: 0.75rem;
-  right: 0.75rem;
-  color: #667eea;
+  top: 0.625rem;
+  right: 0.625rem;
+  color: var(--tp-magenta);
+  filter: drop-shadow(0 0 6px rgba(255, 45, 123, 0.6));
+  z-index: 2;
 }
 
+// =========================================================
+//  Footer preview (logos shown when collapsed)
+// =========================================================
 .card_footer {
-  padding: 1rem 1.5rem;
-  background: linear-gradient(135deg, #f7fafc 0%, #edf2f7 100%);
-  border-top: 1px solid #e2e8f0;
+  padding: 0.875rem 1.25rem;
+  background: var(--tp-bg-0);
+  border-top: 1px solid var(--tp-border);
 }
 
 .methods_preview {
   display: flex;
   flex-wrap: wrap;
-  gap: 1rem;
+  gap: 0.5rem;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
 .method_preview_item {
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  background: #ffffff;
-  padding: 0.5rem 0.75rem;
-  border-radius: 8px;
-  border: 1px solid #e2e8f0;
+  background: var(--tp-bg-2);
+  padding: 0.4rem 0.625rem;
+  border-radius: var(--tp-r-pill);
+  border: 1px solid var(--tp-border);
   transition: all 0.2s ease;
-  
+
   &:hover {
-    border-color: #cbd5e0;
-    transform: translateY(-1px);
+    border-color: var(--tp-border-strong);
+    background: var(--tp-bg-3);
   }
 }
 
 .preview_image {
-  width: 24px;
-  height: 24px;
+  width: 18px;
+  height: 18px;
   object-fit: contain;
-  margin-right: 0.5rem;
-  border-radius: 4px;
+  margin-right: 0.4rem;
+  border-radius: 3px;
+  background: #fff;
+  padding: 1px;
 }
 
 .preview_name {
-  font-size: 0.8rem;
-  color: #4a5568;
-  margin-right: 0.5rem;
+  font-size: 0.72rem;
+  color: var(--tp-text-secondary);
+  margin-right: 0.375rem;
 }
 
 .preview_fee {
-  font-size: 0.75rem;
-  color: #e53e3e;
-  font-weight: 500;
+  font-family: var(--tp-font-display);
+  font-size: 0.7rem;
+  color: var(--tp-warning);
+  font-weight: 600;
 }
 
 .more_methods {
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  font-size: 0.8rem;
-  color: #718096;
-  background: #ffffff;
-  padding: 0.5rem 0.75rem;
-  border-radius: 8px;
-  border: 1px dashed #cbd5e0;
-  
+  font-size: 0.72rem;
+  color: var(--tp-text-muted);
+  background: var(--tp-bg-2);
+  padding: 0.4rem 0.625rem;
+  border-radius: var(--tp-r-pill);
+  border: 1px dashed var(--tp-border-strong);
+
   svg {
-    margin-right: 0.375rem;
+    margin-right: 0.3rem;
   }
 }
 
+// =========================================================
+//  Standalone payment summary block
+// =========================================================
 .payment_summary {
-  background: #ffffff;
-  border: 2px solid #667eea;
-  border-radius: 12px;
+  background: var(--tp-bg-2);
+  border: 1px solid transparent;
+  background:
+    linear-gradient(var(--tp-bg-2), var(--tp-bg-2)) padding-box,
+    var(--tp-plasma) border-box;
+  border-radius: var(--tp-r-lg);
   padding: 1.25rem;
   margin-top: 1.5rem;
-  box-shadow: 0 4px 12px rgba(102, 126, 234, 0.15);
+  box-shadow: var(--tp-shadow-2);
+  position: relative;
+  overflow: hidden;
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--tp-plasma-soft);
+    opacity: 0.4;
+    pointer-events: none;
+  }
 }
 
 .summary_header {
   display: flex;
   align-items: center;
-  font-size: 1.1rem;
+  font-family: var(--tp-font-display);
+  font-size: 0.85rem;
   font-weight: 700;
-  color: #667eea;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--tp-magenta);
   margin-bottom: 1rem;
-  
+  position: relative;
+  z-index: 1;
+
   svg {
     margin-right: 0.5rem;
   }
@@ -394,88 +529,84 @@
 .summary_content {
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
+  gap: 0.625rem;
+  position: relative;
+  z-index: 1;
 }
 
 .summary_row {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  font-size: 0.95rem;
-  
+  font-size: 0.9rem;
+  color: var(--tp-text-secondary);
+
+  span:last-child {
+    color: var(--tp-text-primary);
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+  }
+
   &.total {
-    border-top: 2px solid #e2e8f0;
+    border-top: 1px solid var(--tp-border-strong);
     padding-top: 0.75rem;
-    font-size: 1.1rem;
-    font-weight: 700;
-    color: #2d3748;
+    font-family: var(--tp-font-display);
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--tp-text-primary);
+
+    span:last-child {
+      font-size: 1.3rem;
+      font-weight: 700;
+      background: var(--tp-gold-grad);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      letter-spacing: -0.02em;
+    }
   }
 }
 
-// Responsive Design
+// =========================================================
+//  Responsive
+// =========================================================
 @media (max-width: 768px) {
   .method_item {
-    padding: 1rem;
+    padding: 0.875rem;
   }
-  
+
   .method_content {
     flex-direction: column;
     align-items: flex-start;
+    gap: 0.75rem;
   }
-  
+
   .method_info {
     margin-right: 0;
-    margin-bottom: 1rem;
+    width: 100%;
   }
-  
+
   .method_pricing {
     align-items: flex-start;
     text-align: left;
     min-width: auto;
+    width: 100%;
+    flex-direction: row;
+    justify-content: space-between;
   }
-  
+
+  .fee_amount,
+  .total_amount {
+    margin-bottom: 0;
+  }
+
   .methods_preview {
-    justify-content: center;
+    justify-content: flex-start;
   }
-  
+
   .header_content {
     flex-direction: column;
     align-items: flex-start;
     gap: 0.5rem;
-  }
-}
-
-// Dark mode support
-@media (prefers-color-scheme: dark) {
-  .payment_card {
-    background: #1a202c;
-    border-color: #2d3748;
-  }
-  
-  .card_body {
-    background: #1a202c;
-  }
-  
-  .method_item {
-    background: #2d3748;
-    border-color: #4a5568;
-    color: #e2e8f0;
-    
-    &.selected {
-      background: rgba(102, 126, 234, 0.2);
-    }
-  }
-  
-  .method_name {
-    color: #e2e8f0;
-  }
-  
-  .method_description {
-    color: #a0aec0;
-  }
-  
-  .payment_summary {
-    background: #2d3748;
-    border-color: #667eea;
   }
 }

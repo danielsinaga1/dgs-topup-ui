@@ -5,44 +5,52 @@
 
 html {
   /* ****Colors**** */
-  --primaryColor: #ee384e;
-  --secondaryColor: #3c4b6d;
-  //light theme
-  --bgc: #f2f2f2;
-  --card-bgc: #33303e;
-  --text-color: #424750;
-  //light theme status
-  --approved-bgc: rgba(86, 240, 0, 0.3);
-  --approved-textColor: #246500;
-  --pending-bgc: rgba(45, 204, 255, 0.3);
-  --pending-textColor: #086785;
-  --rejected-bgc: rgba(255, 56, 56, 0.3);
-  --rejected-textColor: #9d0e0e;
+  --primaryColor: #6366f1;
+  --secondaryColor: #0ea5e9;
+  // light theme
+  --bgc: #f8fafc;
+  --card-bgc: #ffffff;
+  --text-color: #0f172a;
+  --text-secondary: #64748b;
+  --border-color: #e2e8f0;
+  // light theme status
+  --approved-bgc: rgba(16, 185, 129, 0.12);
+  --approved-textColor: #065f46;
+  --pending-bgc: rgba(14, 165, 233, 0.12);
+  --pending-textColor: #0c4a6e;
+  --rejected-bgc: rgba(239, 68, 68, 0.12);
+  --rejected-textColor: #7f1d1d;
 
   /* ****Font family**** */
   --fontFamily: "Poppins", "Roboto", sans-serif;
 
-  --primary: #46425d;
-  --secondary : rgb(23, 23, 219);
-  --bg: #33303e;
-  --text: #c1b6ff;
+  --primary: #6366f1;
+  --secondary: #0ea5e9;
+  --bg: #f8fafc;
+  --text: #0f172a;
 
   scroll-behavior: smooth;
-
 }
-html[theme="dark"] {
-  //dark theme
-  --bgc: #283036;
-  --card-bgc: #1e2529;
-  --text-color: #ebebeb;
 
-  //light theme status
-  --approved-bgc: rgba(66, 171, 8, 0.3);
-  --approved-textColor: #d0ffb6;
-  --pending-bgc: rgba(45, 204, 255, 0.3);
-  --pending-textColor: #a5e9ff;
-  --rejected-bgc: rgba(255, 56, 56, 0.3);
-  --rejected-textColor: #f2bebe;
+html[theme="dark"] {
+  // dark theme
+  --bgc: #0f172a;
+  --card-bgc: #1e293b;
+  --text-color: #f1f5f9;
+  --text-secondary: #94a3b8;
+  --border-color: #334155;
+  // dark theme status
+  --approved-bgc: rgba(16, 185, 129, 0.2);
+  --approved-textColor: #6ee7b7;
+  --pending-bgc: rgba(14, 165, 233, 0.2);
+  --pending-textColor: #7dd3fc;
+  --rejected-bgc: rgba(239, 68, 68, 0.2);
+  --rejected-textColor: #fca5a5;
+
+  --bg: #0f172a;
+  --text: #f1f5f9;
+  --primary: #818cf8;
+  --secondary: #38bdf8;
 }
 
 html[dir="rtl"] {
@@ -114,31 +122,31 @@ input[type=file]::-webkit-file-upload-button {
 
 //general styles
 body {
-  // background-color: var(--bgc);
-  background-color: var(--bg);
-
-  background-size: 100%;
-
-
+  background-color: var(--bgc);
   color: var(--text-color);
   font-family: var(--fontFamily);
   font-size: $fontSizeBodyLarge;
   line-height: 1.5em;
   overflow-x: hidden;
   @include tablet {
-    background-color: var(--secondaryColor);
+    background-color: var(--bgc);
   }
 }
 
 .title {
   font-size: $fontSizeHeadlineSmall;
   font-weight: 700;
-  line-height: 2em;
-  margin-bottom: 2rem;
+  line-height: 1.3;
+  margin-bottom: 0.25rem;
+  color: var(--text-color);
 }
 
 .subTitle {
-  font-size: 18px;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-secondary, #64748b);
   margin-bottom: 1rem;
 }
 
@@ -286,17 +294,16 @@ html[dir="rtl"] {
 //---------- scrollbar styles
 
 ::-webkit-scrollbar {
-  // width: 0.5rem;
-  width: 12px;
-  background-color: var(--bg);
+  width: 6px;
+  background-color: var(--bgc);
 }
 ::-webkit-scrollbar-track {
-  // background-color: var(--bgc);
-  background-color: var(--bg);
+  background-color: var(--bgc);
 }
-
 ::-webkit-scrollbar-thumb {
-  // background-color: var(--secondaryColor);
-  background-color: var(--primary);
+  background-color: var(--border-color);
   border-radius: 100vw;
+  &:hover {
+    background-color: var(--primary);
+  }
 }

@@ -1,39 +1,222 @@
-// @use "../../../scss/abstracts/" as *;
-
 @use "../../../../scss/abstracts/index" as *;
 
+// ============================================================
+//  MODERN INPUT — Clean label-above design with focus glow
+// ============================================================
+
+$input-border: #e5e7eb;
+$input-border-hover: #cbd5e1;
+$input-border-focus: #6366f1;
+$input-border-error: #ef4444;
+$input-bg: #ffffff;
+$input-text: #111827;
+$input-placeholder: #9ca3af;
+$label-color: #374151;
+$label-color-focus: #4f46e5;
+$error-color: #ef4444;
+$radius: 10px;
+
 .form__control {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  margin-bottom: 1.25rem;
   position: relative;
-  margin-bottom: 2rem;
-  // border: 1px solid red;
+  width: 100%;
+
   label {
-    position: absolute;
-    top: -30%;
-    left: 10px;
-    background-color: var(--bgc);
-    padding: 0.3rem;
-    white-space: nowrap;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: $label-color;
+    letter-spacing: 0.01em;
+    text-transform: capitalize;
+    transition: color 0.2s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    margin-bottom: 0;
+
+    .required {
+      color: $error-color;
+      font-weight: 700;
+      margin-left: 2px;
+    }
   }
 
-  input {
-    padding: 1rem 1.5rem;
-    border: 1px solid gainsboro;
-    outline: gray;
-    background-color: var(--bgc);
-    border-radius: $smallBorderRadius;
-    min-width: 400px;
-    box-shadow: 0 0 12px 0 rgba(0, 0, 0, 0.05);
-    @media screen and (max-width: 300px) {
-      min-width: auto;
+  .input_container {
+    position: relative;
+    width: 100%;
+
+    input {
+      width: 100%;
+      min-width: 0;
+      padding: 0.75rem 1rem;
+      border: 1.5px solid $input-border;
+      border-radius: $radius;
+      background: $input-bg;
+      color: $input-text;
+      font-size: 0.9375rem;
+      font-family: inherit;
+      line-height: 1.4;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease,
+        background-color 0.2s ease;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+
+      &::placeholder {
+        color: $input-placeholder;
+        font-size: 0.875rem;
+        font-weight: 400;
+      }
+
+      &:hover:not(:disabled):not(:focus) {
+        border-color: $input-border-hover;
+      }
+
+      &:focus {
+        border-color: $input-border-focus;
+        box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.12);
+        background-color: #fefefe;
+      }
+
+      &:disabled {
+        background-color: #f3f4f6;
+        color: #9ca3af;
+        cursor: not-allowed;
+        opacity: 0.7;
+      }
+
+      &[readonly] {
+        background-color: #f9fafb;
+        cursor: default;
+      }
+
+      &[type="file"] {
+        padding: 0.5rem;
+        cursor: pointer;
+
+        &::file-selector-button {
+          background: linear-gradient(135deg, #6366f1, #8b5cf6);
+          color: white;
+          border: none;
+          padding: 0.45rem 0.9rem;
+          border-radius: 6px;
+          font-weight: 600;
+          font-size: 0.8125rem;
+          cursor: pointer;
+          margin-right: 0.75rem;
+          transition: opacity 0.2s ease, transform 0.15s ease;
+
+          &:hover {
+            opacity: 0.92;
+            transform: translateY(-1px);
+          }
+        }
+      }
+    }
+  }
+
+  &:focus-within label {
+    color: $label-color-focus;
+  }
+
+  // Error state
+  &.error {
+    label {
+      color: $error-color;
+    }
+
+    input,
+    .input_error {
+      border-color: $input-border-error !important;
+
+      &:focus {
+        box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.12);
+      }
+    }
+  }
+
+  .input_error {
+    border-color: $input-border-error !important;
+  }
+
+  .readonly {
+    background-color: #f9fafb !important;
+    cursor: default;
+  }
+
+  .error_message {
+    font-size: 0.78rem;
+    color: $error-color;
+    margin-top: 0.15rem;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-weight: 500;
+    animation: shake 0.3s ease;
+
+    &::before {
+      content: "⚠";
+      font-size: 0.85rem;
     }
   }
 }
 
+@keyframes shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  25% {
+    transform: translateX(-3px);
+  }
+  75% {
+    transform: translateX(3px);
+  }
+}
+
+// RTL support
 html[dir="rtl"] {
   .form__control {
     label {
-      left: auto;
-      right: 10px;
+      .required {
+        margin-left: 0;
+        margin-right: 2px;
+      }
+    }
+
+    input[type="file"]::file-selector-button {
+      margin-right: 0;
+      margin-left: 0.75rem;
+    }
+  }
+}
+
+// Dark mode support
+[data-theme="dark"] {
+  .form__control {
+    label {
+      color: #e5e7eb;
+    }
+
+    input {
+      background: #1f2937;
+      border-color: #374151;
+      color: #f9fafb;
+
+      &::placeholder {
+        color: #6b7280;
+      }
+
+      &:hover:not(:disabled):not(:focus) {
+        border-color: #4b5563;
+      }
+
+      &:focus {
+        border-color: #818cf8;
+        background-color: #1f2937;
+        box-shadow: 0 0 0 4px rgba(129, 140, 248, 0.18);
+      }
     }
   }
 }

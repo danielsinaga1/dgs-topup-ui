@@ -3,6 +3,7 @@ import Accordion from 'react-bootstrap/Accordion';
 import { Card, useAccordionButton } from 'react-bootstrap';
 import { useTranslation } from 'react-i18next';
 import { Icon } from '@iconify/react';
+import { motion } from 'framer-motion';
 import classes from './AccordionPaymentOptions.module.scss';
 
 interface PaymentMethod {
@@ -82,7 +83,7 @@ const CustomToggle = React.memo<{
       onKeyDown={(e) => {
         if (!disabled && (e.key === 'Enter' || e.key === ' ')) {
           e.preventDefault();
-          decoratedOnClick();
+          // decoratedOnClick();
         }
       }}
     >
@@ -100,7 +101,7 @@ CustomToggle.displayName = 'CustomToggle';
 const PaymentMethodItem = React.memo<{
   method: PaymentMethod;
   groupId: string | number;
-  isSelected: boolean;
+  isSelected: boolean | null;
   onSelect: (groupId: string | number, methodId: string | number) => void;
   transactionAmount: number;
   showFees: boolean;
@@ -112,9 +113,12 @@ const PaymentMethodItem = React.memo<{
   const fee = useMemo(() => calculateFee(method, transactionAmount), [method, transactionAmount]);
   const totalAmount = useMemo(() => transactionAmount + fee, [transactionAmount, fee]);
   
-  const isMethodDisabled = disabled || method.isActive === false || 
+  const isMethodDisabled = Boolean(
+    disabled ||
+    method.isActive === false ||
     (method.minAmount && transactionAmount < method.minAmount) ||
-    (method.maxAmount && transactionAmount > method.maxAmount);
+    (method.maxAmount && transactionAmount > method.maxAmount)
+  );
 
   const handleSelect = useCallback(() => {
     if (!isMethodDisabled) {
@@ -134,7 +138,6 @@ const PaymentMethodItem = React.memo<{
       className={methodClasses}
       onClick={handleSelect}
       role="radio"
-      aria-checked={isSelected}
       aria-disabled={isMethodDisabled}
       tabIndex={isMethodDisabled ? -1 : 0}
       onKeyDown={(e) => {
@@ -320,9 +323,24 @@ const AccordionPaymentOptions: React.FC<AccordionPaymentOptionsProps> = ({
                       <p>{t('No payment methods available for this amount')}</p>
                     </div>
                   ) : (
-                    <div className={`row ${compactView ? 'row-cols-1' : 'row-cols-lg-2'}`}>
+                    <motion.div
+                      className={`row ${compactView ? 'row-cols-1' : 'row-cols-lg-2'}`}
+                      initial="hidden"
+                      animate="visible"
+                      variants={{
+                        hidden: {},
+                        visible: { transition: { staggerChildren: 0.05, delayChildren: 0.05 } }
+                      }}
+                    >
                       {group.methods.map((method) => (
-                        <div className="col mt-3" key={method.id}>
+                        <motion.div
+                          className="col mt-3"
+                          key={method.id}
+                          variants={{
+                            hidden: { opacity: 0, y: 12 },
+                            visible: { opacity: 1, y: 0, transition: { duration: 0.3, ease: 'easeOut' } }
+                          }}
+                        >
                           <PaymentMethodItem
                             method={method}
                             groupId={group.id}
@@ -333,9 +351,9 @@ const AccordionPaymentOptions: React.FC<AccordionPaymentOptionsProps> = ({
                             showProcessingTime={showProcessingTime}
                             disabled={disabled}
                           />
-                        </div>
+                        </motion.div>
                       ))}
-                    </div>
+                    </motion.div>
                   )}
                 </Card.Body>
               </Accordion.Collapse>

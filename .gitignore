@@ -12,6 +12,13 @@ dist
 dist-ssr
 *.local
 
+# Local env. Note VITE_* vars are inlined into the client bundle at build time,
+# so they are never secret — but keeping .env out of git stops a real secret
+# from being added here later and shipped by accident.
+.env
+.env.*
+!.env.example
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json

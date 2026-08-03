@@ -1,0 +1,206 @@
+// ============================================================
+//  CUSTOMERS — Modern admin page (matches Products/NominalOptions)
+// ============================================================
+
+$primary: #6366f1;
+$primary-hover: #4f46e5;
+$primary-soft: rgba(99, 102, 241, 0.08);
+$accent-grad: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+$accent-grad-hover: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+
+$surface: #ffffff;
+$surface-2: #f9fafb;
+$border: #e5e7eb;
+$border-strong: #d1d5db;
+$text: #111827;
+$text-2: #374151;
+$text-muted: #6b7280;
+$danger: #ef4444;
+
+$radius-sm: 8px;
+$radius: 12px;
+$radius-lg: 16px;
+$shadow: 0 4px 12px rgba(0, 0, 0, 0.06), 0 1px 3px rgba(0, 0, 0, 0.04);
+$transition: all 0.2s ease;
+
+.customersContainer {
+  padding: 1.75rem;
+  background-color: $surface;
+  border-radius: $radius-lg;
+  box-shadow: $shadow;
+  margin-bottom: 2rem;
+  border: 1px solid $border;
+}
+
+.sectionTitle {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: $text;
+  margin: 0 0 1.5rem 0;
+  padding: 0 0 0.85rem 0;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  border-bottom: 1px solid $border;
+
+  &::before {
+    content: "";
+    display: inline-block;
+    width: 4px;
+    height: 22px;
+    background: $accent-grad;
+    border-radius: 2px;
+  }
+}
+
+.actionsToolbar {
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+  margin-bottom: 1.5rem;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.btnPrimary {
+  background: $accent-grad;
+  color: white;
+  border: none;
+  padding: 0.65rem 1.1rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  border-radius: $radius-sm;
+  cursor: pointer;
+  transition: $transition;
+  font-weight: 600;
+  font-size: 0.875rem;
+  box-shadow: 0 2px 6px rgba(99, 102, 241, 0.25);
+
+  &:hover:not(:disabled) {
+    background: $accent-grad-hover;
+    transform: translateY(-1px);
+    box-shadow: 0 6px 14px rgba(99, 102, 241, 0.35);
+  }
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+
+  svg {
+    font-size: 1.05rem;
+  }
+}
+
+.btnSecondary {
+  background-color: $surface;
+  color: $text-2;
+  border: 1.5px solid $border;
+  padding: 0.65rem 1.1rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  border-radius: $radius-sm;
+  cursor: pointer;
+  transition: $transition;
+  font-weight: 600;
+  font-size: 0.875rem;
+
+  &:hover:not(:disabled) {
+    background-color: $surface-2;
+    border-color: $border-strong;
+    color: $text;
+    transform: translateY(-1px);
+  }
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+
+  .iconSpin {
+    animation: spin 1s linear infinite;
+  }
+}
+
+@keyframes spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.errorContainer {
+  padding: 2.5rem 2rem;
+  text-align: center;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  border-radius: $radius;
+}
+
+.errorMessage {
+  color: $danger;
+  margin-bottom: 1rem;
+  font-weight: 500;
+}
+
+.retryButton {
+  background: $accent-grad;
+  color: white;
+  border: none;
+  padding: 0.6rem 1.4rem;
+  border-radius: $radius-sm;
+  cursor: pointer;
+  transition: $transition;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-weight: 600;
+
+  &:hover {
+    background: $accent-grad-hover;
+    transform: translateY(-1px);
+  }
+}
+
+.productForm {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.formField {
+  position: relative;
+}
+
+.errorText {
+  color: $danger;
+  font-size: 0.78rem;
+  margin-top: -0.85rem;
+  margin-bottom: 0.5rem;
+  font-weight: 500;
+}
+
+@media (max-width: 768px) {
+  .customersContainer {
+    padding: 1.25rem;
+    border-radius: $radius;
+  }
+
+  .sectionTitle {
+    font-size: 1.25rem;
+  }
+
+  .actionsToolbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .btnPrimary,
+  .btnSecondary {
+    justify-content: center;
+  }
+}

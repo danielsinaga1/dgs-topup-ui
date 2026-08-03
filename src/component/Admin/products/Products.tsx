@@ -10,8 +10,8 @@ import FormModal from "../UI/formModal/FormModal";
 import Input from "../UI/input/Input";
 import Button from "../UI/button/Button";
 import classes from "./Products.module.scss";
-// Constants
-const API_URL = "http://localhost:8005/api/products";
+import { api } from "../../../api/apiClient";
+
 const TABLE_LIMIT = 10;
 const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB
 const ALLOWED_IMAGE_TYPES = ['image/png', 'image/jpeg', 'image/gif', 'image/webp'];
@@ -112,58 +112,6 @@ const useFormValidation = (formData: ProductFormData, t: (key: string) => string
   }, [formData, t]);
 };
 
-// Custom hook for API calls
-const useApi = () => {
-  const { t } = useTranslation();
-  
-  const getAuthToken = useCallback(() => {
-    const token = localStorage.getItem("jwt_token");
-    if (!token) {
-      throw new Error(t("noAccessToken"));
-    }
-    return token;
-  }, [t]);
-
-  const apiCall = useCallback(async (
-    url: string, 
-    method: string = 'GET', 
-    body?: FormData | object, 
-    isMultipart: boolean = false
-  ) => {
-    const token = getAuthToken();
-    const headers: Record<string, string> = {
-      Authorization: `Bearer ${token}`
-    };
-
-    if (!isMultipart && !(body instanceof FormData)) {
-      headers["Content-Type"] = "application/json";
-    }
-    
-    try {
-      const response = await fetch(url, {
-        method,
-        headers,
-        body: body instanceof FormData 
-          ? body 
-          : (body ? JSON.stringify(body) : undefined)
-      });
-
-      const data = await response.json();
-      
-      if (!response.ok) {
-        throw new Error(data.message || `HTTP ${response.status}: ${response.statusText}`);
-      }
-      
-      return data;
-    } catch (error) {
-      console.error(`API call failed [${method} ${url}]:`, error);
-      throw error;
-    }
-  }, [getAuthToken]);
-
-  return { apiCall };
-};
-
 // Image validation utility
 const validateImageFile = (file: File, t: (key: string) => string): string | null => {
   if (!ALLOWED_IMAGE_TYPES.includes(file.type)) {
@@ -180,7 +128,6 @@ const validateImageFile = (file: File, t: (key: string) => string): string | nul
 // Main Products component
 const Products: React.FC = () => {
   const { t } = useTranslation();
-  const { apiCall } = useApi();
   
   // Refs
   const formRefsObj = useRef<Record<string, React.RefObject<HTMLInputElement>>>({});
@@ -220,24 +167,17 @@ const Products: React.FC = () => {
   const fetchProducts = useCallback(async () => {
     setIsLoading(true);
     setError(null);
-    
     try {
-      const responseData = await apiCall(`${API_URL}`);
-      
-      if (responseData?.success && Array.isArray(responseData.data)) {
-        setProducts(responseData.data);
-      } else {
-        throw new Error(responseData?.message || t("invalidResponseFormat"));
-      }
+      const data = await api.get<IProductTable[]>("/api/products");
+      setProducts(data ?? []);
     } catch (error) {
       const errorMessage = error instanceof Error ? error.message : t("unknownError");
-      console.error("Error fetching products:", error);
       setError(errorMessage);
       toast.error(errorMessage);
     } finally {
       setIsLoading(false);
     }
-  }, [apiCall, t]);
+  }, [t]);
 
   // Search products with debouncing
   const searchProducts = useCallback(async (query: string) => {
@@ -245,27 +185,19 @@ const Products: React.FC = () => {
       fetchProducts();
       return;
     }
-    
     setIsLoading(true);
     setError(null);
-    
     try {
-      const responseData = await apiCall(`${API_URL}/search?query=${encodeURIComponent(query.trim())}`);
-      
-      if (responseData?.success && Array.isArray(responseData.data)) {
-        setProducts(responseData.data);
-      } else {
-        throw new Error(responseData?.message || t("invalidResponseFormat"));
-      }
+      const data = await api.get<IProductTable[]>(`/api/products/search?query=${encodeURIComponent(query.trim())}`);
+      setProducts(data ?? []);
     } catch (error) {
       const errorMessage = error instanceof Error ? error.message : t("unknownError");
-      console.error("Error searching products:", error);
       setError(errorMessage);
       toast.error(errorMessage);
     } finally {
       setIsLoading(false);
     }
-  }, [apiCall, fetchProducts, t]);
+  }, [fetchProducts, t]);
 
   // Effect for debounced search
   useEffect(() => {
@@ -366,40 +298,26 @@ const Products: React.FC = () => {
     }
     
     setIsSubmitting(true);
-    
     try {
       const productFormData = new FormData();
-      
-      // Add text fields
       FORM_FIELDS.forEach(field => {
         const value = formData[field.id];
-        if (value) {
-          productFormData.append(field.id, value.toString());
-        }
+        if (value) productFormData.append(field.id, value.toString());
       });
-      
-      // Add image if present
       if (formData.image_path) {
-        productFormData.append("image_path", formData.image_path);
+        productFormData.append("image", formData.image_path);
       }
-      
-      const responseData = await apiCall(API_URL, "POST", productFormData, true);
-
-      if (responseData?.success) {
-        toast.success(t("productAddedSuccessfully"));
-        await fetchProducts(); // Refresh the list
-        toggleModal();
-      } else {
-        throw new Error(responseData?.message || t("failedToAddProduct"));
-      }
+      await api.post("/api/products", productFormData);
+      toast.success(t("productAddedSuccessfully"));
+      await fetchProducts();
+      toggleModal();
     } catch (error) {
       const errorMessage = error instanceof Error ? error.message : t("failedToAddProduct");
-      console.error("Error adding product:", error);
       toast.error(errorMessage);
     } finally {
       setIsSubmitting(false);
     }
-  }, [formData, isValid, allErrors, apiCall, fetchProducts, toggleModal, t]);
+  }, [formData, isValid, allErrors, fetchProducts, toggleModal, t]);
 
   const handleFormSubmit = useCallback((e: FormEvent) => {
     e.preventDefault();
@@ -414,20 +332,14 @@ const Products: React.FC = () => {
   // Delete handler for table
   const handleDeleteProduct = useCallback(async (id: number) => {
     try {
-      const responseData = await apiCall(`${API_URL}/${id}`, "DELETE");
-      
-      if (responseData?.success) {
-        toast.success(t("productDeletedSuccessfully"));
-        await fetchProducts();
-      } else {
-        throw new Error(responseData?.message || t("failedToDeleteProduct"));
-      }
+      await api.delete(`/api/products/${id}`);
+      toast.success(t("productDeletedSuccessfully"));
+      await fetchProducts();
     } catch (error) {
       const errorMessage = error instanceof Error ? error.message : t("failedToDeleteProduct");
-      console.error("Error deleting product:", error);
       toast.error(errorMessage);
     }
-  }, [apiCall, fetchProducts, t]);
+  }, [fetchProducts, t]);
 
   // Memoized components
   const actionsToolbar = useMemo(() => (

@@ -6,22 +6,28 @@ import { IsummData } from "../../../interfaces/IsummData";
 
 const summaryData: IsummData[] = [
   {
-    icon: "akar-icons:shopping-bag",
+    icon: "solar:bag-bold",
     text: "thisMonthSales",
     amount: "salesAmount",
     currency: "currency",
+    accent: "#6366f1",
+    trend: "+12.5%",
   },
   {
-    icon: "icon-park-outline:transaction-order",
+    icon: "solar:clipboard-list-bold",
     text: "thisMonthOrders",
     amount: "orderAmount",
     currency: "",
+    accent: "#0ea5e9",
+    trend: "+8.2%",
   },
   {
-    icon: "jam:coin",
+    icon: "solar:wallet-money-bold",
     text: "thisMonthRevenue",
     amount: "revenueAmount",
     currency: "currency",
+    accent: "#10b981",
+    trend: "+23.1%",
   },
 ];
 

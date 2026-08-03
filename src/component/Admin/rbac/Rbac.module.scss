@@ -1,0 +1,492 @@
+// RBAC Module Styles - Roles / Permissions / Matrix
+
+$primary: #6366f1;
+$primary-hover: #4f46e5;
+$primary-soft: rgba(99, 102, 241, 0.08);
+$accent-grad: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+$accent-grad-hover: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+
+$surface: #ffffff;
+$surface-2: #f9fafb;
+$surface-3: #f3f4f6;
+$border: #e5e7eb;
+$border-strong: #d1d5db;
+
+$text: #111827;
+$text-2: #374151;
+$text-muted: #6b7280;
+$text-light: #9ca3af;
+
+$danger: #ef4444;
+$danger-hover: #dc2626;
+$success: #10b981;
+$warning: #f59e0b;
+
+$radius-sm: 8px;
+$radius: 12px;
+$radius-lg: 16px;
+$shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.05);
+$shadow: 0 4px 12px rgba(0, 0, 0, 0.06), 0 1px 3px rgba(0, 0, 0, 0.04);
+$transition: all 0.2s ease;
+
+.rbacContainer {
+  padding: 1.75rem;
+  background-color: $surface;
+  border-radius: $radius-lg;
+  box-shadow: $shadow;
+  margin-bottom: 2rem;
+  border: 1px solid $border;
+}
+
+.headerRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+  flex-wrap: wrap;
+}
+
+.sectionTitle {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: $text;
+  margin: 0;
+  padding: 0 0 0.5rem 0;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+
+  &::before {
+    content: "";
+    display: inline-block;
+    width: 4px;
+    height: 22px;
+    background: $accent-grad;
+    border-radius: 2px;
+  }
+}
+
+.accent {
+  background: $accent-grad;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.codePill {
+  display: inline-block;
+  background: $primary-soft;
+  color: $primary-hover;
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+}
+
+.breadcrumb {
+  margin-bottom: 0.4rem;
+  a {
+    color: $text-muted;
+    text-decoration: none;
+    font-size: 0.85rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    &:hover { color: $primary; }
+  }
+}
+
+.actions {
+  display: flex;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+
+.btnPrimary {
+  background: $accent-grad;
+  color: white;
+  border: none;
+  padding: 0.6rem 1.1rem;
+  border-radius: $radius-sm;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-weight: 600;
+  font-size: 0.875rem;
+  box-shadow: 0 2px 6px rgba(99, 102, 241, 0.25);
+  transition: $transition;
+
+  &:hover:not(:disabled) {
+    background: $accent-grad-hover;
+    transform: translateY(-1px);
+    box-shadow: 0 6px 14px rgba(99, 102, 241, 0.35);
+  }
+
+  &:disabled { opacity: 0.55; cursor: not-allowed; }
+}
+
+.btnSecondary {
+  background-color: $surface;
+  color: $text-2;
+  border: 1.5px solid $border;
+  padding: 0.6rem 1.1rem;
+  border-radius: $radius-sm;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-weight: 600;
+  font-size: 0.875rem;
+  transition: $transition;
+
+  &:hover:not(:disabled) {
+    background-color: $surface-2;
+    border-color: $border-strong;
+    color: $text;
+  }
+
+  &:disabled { opacity: 0.55; cursor: not-allowed; }
+}
+
+.iconSpin { animation: spin 1s linear infinite; }
+@keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+.filtersRow {
+  display: flex;
+  gap: 0.6rem;
+  margin-bottom: 1.25rem;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.select,
+.searchInput {
+  border: 1.5px solid $border;
+  border-radius: $radius-sm;
+  padding: 0.55rem 0.85rem;
+  background: $surface;
+  font-size: 0.875rem;
+  color: $text;
+  transition: $transition;
+
+  &:focus {
+    outline: none;
+    border-color: $primary;
+    box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.12);
+  }
+}
+
+.searchInput { flex: 1; min-width: 220px; }
+.select { min-width: 180px; }
+
+.legend {
+  display: flex;
+  gap: 0.9rem;
+  margin-left: auto;
+  font-size: 0.8rem;
+  color: $text-muted;
+}
+.legendItem {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+.dotOn,
+.dotOff {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+.dotOn  { background: $success; }
+.dotOff { background: $border-strong; }
+
+.tableWrap {
+  overflow-x: auto;
+  border: 1px solid $border;
+  border-radius: $radius;
+  background: $surface;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+
+  thead th {
+    background: $surface-2;
+    color: $text-2;
+    text-align: left;
+    padding: 0.75rem 0.9rem;
+    font-weight: 600;
+    border-bottom: 1px solid $border;
+    white-space: nowrap;
+  }
+
+  tbody td {
+    padding: 0.7rem 0.9rem;
+    border-bottom: 1px solid $surface-3;
+    color: $text-2;
+    vertical-align: middle;
+  }
+
+  tbody tr:hover { background: $surface-2; }
+  tbody tr:last-child td { border-bottom: none; }
+}
+
+.matrixTable {
+  .actionCol {
+    text-align: center;
+    white-space: nowrap;
+    width: 1%;
+  }
+}
+
+.permName {
+  font-weight: 600;
+  color: $text;
+}
+
+.codeText {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  background: $surface-3;
+  padding: 0.15rem 0.45rem;
+  border-radius: 4px;
+  color: $primary-hover;
+  font-size: 0.8rem;
+}
+
+.muted { color: $text-muted; font-size: 0.8rem; }
+
+.empty {
+  padding: 2rem;
+  text-align: center;
+  color: $text-muted;
+  background: $surface-2;
+  border-radius: $radius;
+  border: 1px dashed $border;
+}
+
+.errorBox {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.85rem 1rem;
+  background: #fef2f2;
+  color: $danger-hover;
+  border: 1px solid #fecaca;
+  border-radius: $radius-sm;
+  margin-bottom: 1rem;
+}
+
+.badge {
+  display: inline-block;
+  background: $warning;
+  color: white;
+  padding: 0.15rem 0.5rem;
+  border-radius: 4px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+}
+.badgeOk {
+  display: inline-block;
+  background: rgba(16, 185, 129, 0.12);
+  color: $success;
+  padding: 0.15rem 0.5rem;
+  border-radius: 4px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+}
+.badgeOff {
+  display: inline-block;
+  background: rgba(107, 114, 128, 0.12);
+  color: $text-muted;
+  padding: 0.15rem 0.5rem;
+  border-radius: 4px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+}
+
+.rowActions {
+  display: flex;
+  gap: 0.35rem;
+  align-items: center;
+}
+
+.btnIcon {
+  background: $surface;
+  border: 1px solid $border;
+  border-radius: 6px;
+  width: 34px;
+  height: 34px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: $text-2;
+  cursor: pointer;
+  transition: $transition;
+
+  &:hover:not(:disabled) {
+    border-color: $primary;
+    color: $primary;
+    background: $primary-soft;
+  }
+  &:disabled { opacity: 0.45; cursor: not-allowed; }
+  &.danger:hover:not(:disabled) {
+    border-color: $danger;
+    color: $danger;
+    background: rgba(239, 68, 68, 0.08);
+  }
+}
+
+.btnLink {
+  background: $primary-soft;
+  color: $primary-hover;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  padding: 0.35rem 0.65rem;
+  cursor: pointer;
+  font-size: 0.8rem;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  text-decoration: none;
+  transition: $transition;
+
+  &:hover {
+    background: $primary;
+    color: white;
+  }
+}
+
+.btnGhost {
+  background: transparent;
+  border: 1px dashed $border-strong;
+  color: $text-2;
+  padding: 0.3rem 0.6rem;
+  border-radius: 6px;
+  font-size: 0.78rem;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  transition: $transition;
+
+  &:hover {
+    border-color: $primary;
+    color: $primary;
+    background: $primary-soft;
+  }
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.groupsWrap {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.moduleCard {
+  border: 1px solid $border;
+  border-radius: $radius;
+  overflow: hidden;
+  background: $surface;
+  margin-bottom: 1rem;
+}
+
+.moduleHeader {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.7rem 1rem;
+  background: linear-gradient(90deg, $primary-soft 0%, transparent 100%);
+  border-bottom: 1px solid $border;
+  font-weight: 700;
+  color: $text;
+  text-transform: capitalize;
+
+  svg { color: $primary; }
+
+  .count {
+    background: $primary;
+    color: white;
+    font-size: 0.7rem;
+    padding: 0.1rem 0.5rem;
+    border-radius: 999px;
+    font-weight: 700;
+  }
+}
+
+.moduleHeaderActions {
+  margin-left: auto;
+  display: flex;
+  gap: 0.4rem;
+}
+
+// Toggle (checkbox) switch
+.toggle {
+  position: relative;
+  display: inline-block;
+  cursor: pointer;
+
+  input[type="checkbox"] {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    cursor: pointer;
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+    margin: 0;
+
+    &:checked + .toggleBox {
+      background: $accent-grad;
+      border-color: transparent;
+
+      &::after {
+        content: "✓";
+        color: white;
+        font-weight: 700;
+        font-size: 12px;
+      }
+    }
+  }
+
+  .toggleBox {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 6px;
+    background: $surface-2;
+    border: 1.5px solid $border-strong;
+    transition: $transition;
+  }
+
+  .allBox {
+    background: $surface-3;
+    border-style: dashed;
+  }
+}
+
+@media (max-width: 768px) {
+  .rbacContainer { padding: 1.1rem; border-radius: $radius; }
+  .sectionTitle { font-size: 1.2rem; }
+  .headerRow { flex-direction: column; align-items: stretch; }
+  .actions { width: 100%; }
+  .moduleHeaderActions { flex-wrap: wrap; }
+}

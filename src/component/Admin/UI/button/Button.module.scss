@@ -1,22 +1,74 @@
 @use "../../../../scss/abstracts/index" as *;
 
+// ============================================================
+//  MODERN BUTTON — Gradient primary + clean outline variant
+// ============================================================
 
 .btn {
   font: inherit;
+  font-weight: 600;
+  font-size: 0.9rem;
+  letter-spacing: 0.01em;
   border-radius: $smallBorderRadius;
-  padding: 0.8rem 3rem;
+  padding: 0.7rem 1.6rem;
   cursor: pointer;
-  margin: 0 0.5rem;
+  margin: 0 0.25rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  transition: transform 0.15s ease, box-shadow 0.2s ease,
+    background-color 0.2s ease, opacity 0.2s ease;
+  white-space: nowrap;
+  user-select: none;
+  position: relative;
+  overflow: hidden;
+
+  svg {
+    font-size: 1.05rem;
+    flex-shrink: 0;
+  }
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.35);
+  }
+
+  &:active:not(.disabled):not(:disabled) {
+    transform: translateY(0);
+  }
 }
 
 .button {
   border: none;
-  background: #636262;
-  color: gainsboro;
+  background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+  color: #ffffff;
+  box-shadow: 0 2px 6px rgba(99, 102, 241, 0.3),
+    0 1px 2px rgba(99, 102, 241, 0.15);
 
-  &:hover,
-  &:active {
-    background-color:#3c4b6d, 10%;
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+    opacity: 0;
+    transition: opacity 0.2s ease;
+    z-index: 0;
+  }
+
+  > * {
+    position: relative;
+    z-index: 1;
+  }
+
+  &:hover:not(.disabled):not(:disabled) {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 16px rgba(99, 102, 241, 0.4),
+      0 2px 4px rgba(99, 102, 241, 0.2);
+
+    &::before {
+      opacity: 1;
+    }
   }
 
   &:focus {
@@ -26,18 +78,49 @@
 
 .outline {
   background-color: transparent;
-  border: 1px solid var(--secondaryColor);
-  color: var(--text-color);
-}
+  border: 1.5px solid #e5e7eb;
+  color: #374151;
 
+  &:hover:not(.disabled):not(:disabled) {
+    background-color: #f9fafb;
+    border-color: #d1d5db;
+    color: #111827;
+    transform: translateY(-1px);
+  }
+
+  &:active:not(.disabled):not(:disabled) {
+    background-color: #f3f4f6;
+  }
+}
 
 .disabled {
-  opacity: 0.65;
+  opacity: 0.55;
   cursor: not-allowed;
   pointer-events: none;
+  box-shadow: none;
+
+  &::before {
+    display: none;
+  }
 }
+
+// RTL support
 html[dir="rtl"] {
   .btn {
     font-family: iranyekan, "IRANSans", "Tahoma";
+  }
+}
+
+// Dark mode
+[data-theme="dark"] {
+  .outline {
+    border-color: #374151;
+    color: #e5e7eb;
+
+    &:hover:not(.disabled):not(:disabled) {
+      background-color: #1f2937;
+      border-color: #4b5563;
+      color: #f9fafb;
+    }
   }
 }

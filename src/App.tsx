@@ -1,91 +1,81 @@
-
-import { BrowserRouter, Route, Routes } from 'react-router-dom'
-
-import HomePage from './component/HomePage'
-import GameDetail from './component/GameDetail';
 import React, { Suspense } from 'react';
+import { BrowserRouter, Route, Routes } from 'react-router-dom';
 
+import HomePage from './component/HomePage';
+import GameDetail from './component/GameDetail';
 import MainLayout from './layout/MainLayout';
-
-import LoadingSpinner from './component/Admin/UI/loadingSpinner/LoadingSpinner';  
 import AuthLayout from './layout/AuthLayout';
+import LoadingSpinner from './component/Admin/UI/loadingSpinner/LoadingSpinner';
 import NominalOptions from './component/Admin/nominal-options/NominalOptions';
 import NominalOptionEdit from './component/Admin/nominal-options/NominalOptionEdit';
 
-
-
-
-// Lazy loading Components
-const Dashboard = React.lazy(() => import("./pages/Dashboard"));
-const Customers = React.lazy(() => import("./component/Admin/customers/Customers"));
-const CustomerEdit = React.lazy(() => import("./component/Admin/customers/CustomerEdit"));
-// const Products = React.lazy(() => import("./component/Admin/products/Products"));   
-// const ProductEdit = React.lazy(() => import("./component/Admin/products/ProductEdit"));
-const Games = React.lazy(() => import("./component/Admin/products/Products"));   
-const GameEdit = React.lazy(() => import("./component/Admin/products/ProductEdit"));
-const NotFound = React.lazy(() => import("./pages/NotFound"));
-const BlankPage = React.lazy(() => import("./pages/BlankPage"));
-const Login = React.lazy(() => import("./pages/Login"));
-
+// Lazy-loaded routes
+const Dashboard = React.lazy(() => import('./pages/Dashboard'));
+const UserProfile = React.lazy(() => import('./pages/UserProfile'));
+const Customers = React.lazy(() => import('./component/Admin/customers/Customers'));
+const CustomerEdit = React.lazy(() => import('./component/Admin/customers/CustomerEdit'));
+const Games = React.lazy(() => import('./component/Admin/products/Products'));
+const GameEdit = React.lazy(() => import('./component/Admin/products/ProductEdit'));
+const NotFound = React.lazy(() => import('./pages/NotFound'));
+const Orders = React.lazy(() => import('./component/Admin/orders/Orders'));
+const Analytics = React.lazy(() => import('./component/Admin/analytics/Analytics'));
+const Discount = React.lazy(() => import('./component/Admin/discount/Discount'));
+const Inventory = React.lazy(() => import('./component/Admin/inventory/Inventory'));
+const PaymentMethods = React.lazy(() => import('./component/Admin/paymentMethods/PaymentMethods'));
+const Banners = React.lazy(() => import('./component/Admin/banners/Banners'));
+const Reports = React.lazy(() => import('./component/Admin/reports/Reports'));
+const Notifications = React.lazy(() => import('./component/Admin/notifications/Notifications'));
+const Settings = React.lazy(() => import('./component/Admin/settings/Settings'));
+const Login = React.lazy(() => import('./pages/Login'));
+const CheckTransaction = React.lazy(() => import('./pages/CheckTransaction'));
+const Calculator = React.lazy(() => import('./pages/Calculator'));
+const RbacRoles = React.lazy(() => import('./component/Admin/rbac/Roles'));
+const RbacPermissions = React.lazy(() => import('./component/Admin/rbac/Permissions'));
+const RbacRolePermissionMatrix = React.lazy(() => import('./component/Admin/rbac/RolePermissionMatrix'));
 
 function App() {
   return (
     <BrowserRouter>
-        <Suspense fallback={<LoadingSpinner />}>
-      <Routes>
-      
-        {/* Public Routes */}
-        <Route index element={<HomePage />} />
+      <Suspense fallback={<LoadingSpinner />}>
+        <Routes>
+          {/* Public Routes */}
+          <Route index element={<HomePage />} />
           <Route path="/game-detail/:id" element={<GameDetail />} />
+          <Route path="/games" element={<CheckTransaction />} />
+          <Route path="/about" element={<Calculator />} />
           <Route path="/login" element={<Login />} />
           <Route path="*" element={<NotFound />} />
-          {/* Protected Routes */}
-{/*          
+
+          {/* Protected Admin Routes */}
           <Route element={<AuthLayout />}>
-          <Route path="/admin" element={<MainLayout />}>
-            <Route index element={<Dashboard />} />
-          
-          </Route>
-        </Route> */}
-
-
-<Route element={<AuthLayout />}>
-          <Route path="/admin" element={<MainLayout />}>
-            <Route index element={<Dashboard />} />
-            <Route path= "customers" element={<Customers />} />
+            <Route path="/admin" element={<MainLayout />}>
+              <Route index element={<Dashboard />} />
+              <Route path="profile" element={<UserProfile />} />
+              <Route path="customers" element={<Customers />} />
               <Route path="customers/:customerId" element={<CustomerEdit />} />
-              {/* <Route path="products" element={<Products />} />
-              <Route path="products/:productId" element={<ProductEdit />} />  */}
               <Route path="products" element={<Games />} />
-              <Route path="products/:gameId" element={<GameEdit />} /> 
-              <Route path="products/nominal-options" element={<NominalOptions />} /> 
-              <Route path="products/nominal-options/:nominalId" element={<NominalOptionEdit />} /> 
-              <Route path="orders" element={<BlankPage />} />
-              <Route path="analytics" element={<BlankPage />} />
-              <Route path="discount" element={<BlankPage />} />
-              <Route path="inventory" element={<BlankPage />} />
+              <Route path="products/:gameId" element={<GameEdit />} />
+              <Route path="products/nominal-options" element={<NominalOptions />} />
+              <Route path="products/nominal-options/:nominalId" element={<NominalOptionEdit />} />
+              <Route path="orders" element={<Orders />} />
+              <Route path="analytics" element={<Analytics />} />
+              <Route path="discount" element={<Discount />} />
+              <Route path="inventory" element={<Inventory />} />
+              <Route path="payment-methods" element={<PaymentMethods />} />
+              <Route path="banners" element={<Banners />} />
+              <Route path="reports" element={<Reports />} />
+              <Route path="notifications" element={<Notifications />} />
+              <Route path="settings" element={<Settings />} />
+              {/* RBAC */}
+              <Route path="rbac/roles" element={<RbacRoles />} />
+              <Route path="rbac/permissions" element={<RbacPermissions />} />
+              <Route path="rbac/roles/:roleId/permissions" element={<RbacRolePermissionMatrix />} />
+            </Route>
           </Route>
-          </Route>
-        
-
-
-            
-           
-              
-   
-      {/* <Route path="/dashboard" element={<MainLayout/>}>
-      <Route index element={<Dashboard />} />
-               <Route path="/customers" element={<Customers />} />
-               <Route path="/customers/:customerId" element={<CustomerEdit />} />
-               <Route path="/products" element={<Products />} />
-               <Route path="/products/:productId" element={<ProductEdit />} />
-      </Route> */}
-          
-            
-      </Routes>
+        </Routes>
       </Suspense>
-  </BrowserRouter>
+    </BrowserRouter>
   );
 }
 
-export default App
+export default App;

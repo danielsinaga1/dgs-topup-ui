@@ -1,6 +1,16 @@
 import React, { createContext, useContext, useState, ReactNode } from "react";
+import { api } from "../api/apiClient";
 
 interface User {
+  id: number;
+  username: string;
+  email: string;
+  roles: string[];
+}
+
+interface JwtResponse {
+  accessToken: string;
+  tokenType: string;
   id: number;
   username: string;
   email: string;
@@ -25,56 +35,35 @@ export const useLogin = () => {
 };
 
 export const LoginProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
-  const [isLoggedIn, setIsLoggedIn] = useState(() => 
+  const [isLoggedIn, setIsLoggedIn] = useState(() =>
     localStorage.getItem("isLoggedIn") === "true"
   );
-  
+
   const [user, setUser] = useState<User | null>(() => {
     const storedUser = localStorage.getItem("user");
     return storedUser ? JSON.parse(storedUser) : null;
   });
 
   const login = async (username: string, password: string) => {
-    try {
-      const response = await fetch("http://localhost:8005/api/auth/login", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ username, password }),
-      });
+    const data = await api.post<JwtResponse>("/api/v1/auth/login", { username, password });
 
-      if (!response.ok) {
-        throw new Error(`Login failed: ${response.status}`);
-      }
+    const userData: User = {
+      id: data.id,
+      username: data.username,
+      email: data.email,
+      roles: data.roles,
+    };
 
-      const data = await response.json();
-      
-      const userData: User = {
-        id: data.id,
-        username: data.username,
-        email: data.email,
-        roles: data.roles
-      };
-      
-      // Update state
-      setIsLoggedIn(true);
-      setUser(userData);
-
-      // Store authentication data
-      localStorage.setItem("jwt_token", data.accessToken);
-      localStorage.setItem("isLoggedIn", "true");
-      localStorage.setItem("user", JSON.stringify(userData));
-    } catch (error) {
-      console.error("Login error:", error);
-      throw error;
-    }
+    setIsLoggedIn(true);
+    setUser(userData);
+    localStorage.setItem("jwt_token", data.accessToken);
+    localStorage.setItem("isLoggedIn", "true");
+    localStorage.setItem("user", JSON.stringify(userData));
   };
 
   const logout = () => {
-    // Clear state
     setIsLoggedIn(false);
     setUser(null);
-
-    // Clear storage
     localStorage.removeItem("isLoggedIn");
     localStorage.removeItem("user");
     localStorage.removeItem("jwt_token");

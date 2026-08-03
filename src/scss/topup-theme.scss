@@ -1,0 +1,212 @@
+// =============================================================
+//  TOPUP THEME — Gamified Energy
+//  Deep onyx base, plasma magenta/cyan accents, gold for value.
+//  Layered on top of index.css; does not redefine global tokens.
+// =============================================================
+
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=DM+Sans:wght@400;500;600;700&display=swap');
+
+// =============================================================
+//  GLOBAL BASE — Premium Daylight
+//  Light cream body with iridescent aurora blobs. Commerce
+//  surfaces (GameDetail) opt back into dark via their own bg.
+// =============================================================
+:root {
+  --bg: #f7f7fb;
+  --primary: #ffffff;
+  --text: #0f0f1a;
+
+  // Daylight palette (used by HomePage, Footer, Header)
+  --dl-bg: #f7f7fb;
+  --dl-bg-soft: #fafafd;
+  --dl-surface: #ffffff;
+  --dl-surface-sunken: #f2f2f7;
+  --dl-text: #0f0f1a;
+  --dl-text-secondary: #5a5a72;
+  --dl-text-muted: #8a8aa3;
+  --dl-border: rgba(15, 15, 26, 0.08);
+  --dl-border-strong: rgba(15, 15, 26, 0.14);
+  --dl-shadow-sm: 0 2px 8px rgba(15, 15, 26, 0.04);
+  --dl-shadow-md: 0 8px 24px rgba(15, 15, 26, 0.08);
+  --dl-shadow-lg: 0 20px 48px rgba(15, 15, 26, 0.12);
+}
+
+body {
+  background-color: #f7f7fb !important;
+  color: #0f0f1a;
+  font-family: 'DM Sans', 'Poppins', system-ui, sans-serif;
+  background-image:
+    radial-gradient(ellipse 70% 50% at 0% 0%, rgba(255, 45, 123, 0.08) 0%, transparent 60%),
+    radial-gradient(ellipse 60% 50% at 100% 0%, rgba(0, 184, 212, 0.08) 0%, transparent 60%),
+    radial-gradient(ellipse 80% 50% at 50% 100%, rgba(255, 176, 32, 0.05) 0%, transparent 60%);
+  background-attachment: fixed;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  background-color: #ececf2;
+}
+::-webkit-scrollbar-track {
+  background-color: #ececf2;
+}
+::-webkit-scrollbar-thumb {
+  background-color: #c7c7d4;
+  border-radius: 10px;
+
+  &:hover {
+    background: linear-gradient(180deg, #ff2d7b 0%, #b043ff 100%);
+  }
+}
+
+// Text selection
+::selection {
+  background: rgba(255, 45, 123, 0.25);
+  color: #0f0f1a;
+}
+
+:root {
+  // ---------- Surfaces (layered depth) ----------
+  --tp-bg-0: #07070c;
+  --tp-bg-1: #0f0f1a;
+  --tp-bg-2: #161628;
+  --tp-bg-3: #1f1f35;
+  --tp-bg-elev: #1a1a2e;
+
+  // ---------- Borders ----------
+  --tp-border: rgba(255, 255, 255, 0.06);
+  --tp-border-strong: rgba(255, 255, 255, 0.12);
+  --tp-border-accent: rgba(255, 45, 123, 0.45);
+
+  // ---------- Text ----------
+  --tp-text-primary: #f5f5fa;
+  --tp-text-secondary: #a8a8c0;
+  --tp-text-muted: #6b6b85;
+  --tp-text-on-accent: #0a0a14;
+
+  // ---------- Accent / Brand ----------
+  --tp-magenta: #ff2d7b;
+  --tp-magenta-soft: rgba(255, 45, 123, 0.18);
+  --tp-cyan: #00e5ff;
+  --tp-cyan-soft: rgba(0, 229, 255, 0.18);
+  --tp-violet: #b043ff;
+  --tp-gold: #ffb020;
+  --tp-gold-bright: #ffd96a;
+  --tp-lime: #b6f542;
+
+  // ---------- States ----------
+  --tp-success: #6dffb5;
+  --tp-warning: #ffc34d;
+  --tp-danger: #ff5470;
+
+  // ---------- Plasma gradients (the signature look) ----------
+  --tp-plasma: linear-gradient(135deg, #ff2d7b 0%, #b043ff 55%, #00e5ff 100%);
+  --tp-plasma-soft: linear-gradient(
+    135deg,
+    rgba(255, 45, 123, 0.18) 0%,
+    rgba(176, 67, 255, 0.14) 55%,
+    rgba(0, 229, 255, 0.18) 100%
+  );
+  --tp-gold-grad: linear-gradient(135deg, #ffb020 0%, #ffd96a 100%);
+  --tp-onyx-grad: linear-gradient(180deg, #0f0f1a 0%, #07070c 100%);
+
+  // ---------- Radii ----------
+  --tp-r-sm: 8px;
+  --tp-r-md: 12px;
+  --tp-r-lg: 18px;
+  --tp-r-xl: 24px;
+  --tp-r-pill: 999px;
+
+  // ---------- Shadows ----------
+  --tp-shadow-1: 0 4px 16px rgba(0, 0, 0, 0.35);
+  --tp-shadow-2: 0 8px 32px rgba(0, 0, 0, 0.45);
+  --tp-shadow-glow-magenta: 0 0 0 1px rgba(255, 45, 123, 0.55),
+    0 0 24px rgba(255, 45, 123, 0.35);
+  --tp-shadow-glow-cyan: 0 0 0 1px rgba(0, 229, 255, 0.55),
+    0 0 24px rgba(0, 229, 255, 0.3);
+  --tp-shadow-cta: 0 8px 24px rgba(255, 45, 123, 0.35),
+    0 2px 8px rgba(0, 229, 255, 0.2);
+
+  // ---------- Typography ----------
+  --tp-font-display: 'Space Grotesk', 'Sora', system-ui, sans-serif;
+  --tp-font-body: 'DM Sans', 'Poppins', system-ui, sans-serif;
+
+  // ---------- Spacing rhythm (4px base) ----------
+  --tp-space-1: 4px;
+  --tp-space-2: 8px;
+  --tp-space-3: 12px;
+  --tp-space-4: 16px;
+  --tp-space-5: 24px;
+  --tp-space-6: 32px;
+  --tp-space-7: 48px;
+}
+
+// ============================================================
+//  GLOBAL ANIMATIONS used by the topup surfaces
+// ============================================================
+@keyframes tp-scan {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+@keyframes tp-pulse-glow {
+  0%,
+  100% {
+    box-shadow: var(--tp-shadow-glow-magenta);
+  }
+  50% {
+    box-shadow: 0 0 0 1px rgba(0, 229, 255, 0.55),
+      0 0 28px rgba(0, 229, 255, 0.35);
+  }
+}
+
+@keyframes tp-charge {
+  0% {
+    transform: scale(0.98);
+    opacity: 0;
+  }
+  60% {
+    transform: scale(1.02);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes tp-grid-drift {
+  0% {
+    background-position: 0 0;
+  }
+  100% {
+    background-position: 60px 60px;
+  }
+}
+
+// Utility: animated diagonal grid background (used by hero/atmosphere)
+.tp-grid-bg {
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+  background-size: 60px 60px;
+  animation: tp-grid-drift 30s linear infinite;
+}
+
+// Apply display font globally inside topup surfaces (scoped via wrapper)
+.tp-surface {
+  font-family: var(--tp-font-body);
+  color: var(--tp-text-primary);
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5 {
+    font-family: var(--tp-font-display);
+    letter-spacing: -0.01em;
+  }
+}

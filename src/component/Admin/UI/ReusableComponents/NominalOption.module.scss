@@ -1,47 +1,72 @@
+// =============================================================
+//  NominalOption — Gamified Energy
+//  Dark surface, plasma-charge selection, gold price hierarchy
+// =============================================================
+
 .nominal_option {
-  margin-top: 1rem;
+  margin-top: 0;
   position: relative;
   animation: slideInUp 0.4s ease-out forwards;
   opacity: 0;
   transform: translateY(20px);
-  
+
   &.disabled {
-    opacity: 0.6;
+    opacity: 0.45;
     cursor: not-allowed;
-    
+
     .list_group_item {
-      background: #f8f9fa;
+      background: #f2f2f7;
       cursor: not-allowed;
-      
+
       &:hover {
-        background: #f8f9fa !important;
+        background: #f2f2f7 !important;
         transform: none !important;
         box-shadow: none !important;
+        border-color: rgba(15, 15, 26, 0.08) !important;
       }
     }
   }
 
   &.popular {
     .list_group_item {
-      border-color: #ff6b35;
-      background: linear-gradient(135deg, rgba(255, 107, 53, 0.05) 0%, rgba(255, 107, 53, 0.1) 100%);
+      border-color: rgba(212, 160, 23, 0.4);
+      background:
+        radial-gradient(circle at 100% 0%, rgba(255, 176, 32, 0.08) 0%, transparent 60%),
+        #ffffff;
     }
   }
 
   &.selected {
     .list_group_item {
-      border: 2px solid #667eea;
-      background: linear-gradient(135deg, rgba(102, 126, 234, 0.08) 0%, rgba(118, 75, 162, 0.08) 100%);
-      box-shadow: 0 8px 25px rgba(102, 126, 234, 0.25);
-      transform: translateY(-4px);
-      
+      border: 1px solid transparent;
+      background:
+        linear-gradient(#ffffff, #ffffff) padding-box,
+        linear-gradient(135deg, #ff2d7b 0%, #b043ff 50%, #00b8d4 100%) border-box;
+      box-shadow:
+        0 0 0 1px rgba(255, 45, 123, 0.4),
+        0 0 20px rgba(255, 45, 123, 0.18),
+        0 8px 24px rgba(15, 15, 26, 0.12);
+      transform: translateY(-3px);
+      animation: chargeIn 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+
+      &::before {
+        opacity: 1;
+      }
+
       .denom_value {
-        color: #667eea;
+        background: linear-gradient(135deg, #ff2d7b 0%, #b043ff 100%);
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
         font-weight: 700;
       }
-      
-      .current_price, .discounted_price {
-        color: #667eea;
+
+      .current_price,
+      .discounted_price {
+        background: linear-gradient(135deg, #d4a017 0%, #f0c040 100%);
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
         font-weight: 700;
       }
     }
@@ -49,106 +74,117 @@
 
   &.has_discount {
     .list_group_item {
-      background: linear-gradient(135deg, rgba(34, 197, 94, 0.05) 0%, rgba(34, 197, 94, 0.1) 100%);
-      border-color: rgba(34, 197, 94, 0.3);
+      border-color: rgba(182, 245, 66, 0.35);
     }
   }
 
   .badges_container {
     position: absolute;
-    top: -8px;
-    right: 8px;
+    top: -10px;
+    right: 10px;
     display: flex;
     gap: 0.5rem;
     z-index: 10;
   }
 
   .popular_badge {
-    display: flex;
+    display: inline-flex;
     align-items: center;
     gap: 0.25rem;
-    background: linear-gradient(135deg, #ff6b35 0%, #f7931e 100%);
-    color: white;
-    padding: 0.25rem 0.5rem;
-    border-radius: 12px;
-    font-size: 0.7rem;
-    font-weight: 600;
-    box-shadow: 0 2px 8px rgba(255, 107, 53, 0.3);
+    background: linear-gradient(135deg, #ffb020 0%, #ff6b35 100%);
+    color: #07070c;
+    padding: 0.3rem 0.55rem;
+    border-radius: 999px;
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 0.68rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    box-shadow: 0 4px 14px rgba(255, 176, 32, 0.45);
     animation: pulse 2s infinite;
   }
 
   .discount_badge {
-    display: flex;
+    display: inline-flex;
     align-items: center;
     gap: 0.25rem;
-    background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%);
-    color: white;
-    padding: 0.25rem 0.5rem;
-    border-radius: 12px;
-    font-size: 0.7rem;
-    font-weight: 600;
-    box-shadow: 0 2px 8px rgba(34, 197, 94, 0.3);
+    background: linear-gradient(135deg, #b6f542 0%, #6dffb5 100%);
+    color: #07070c;
+    padding: 0.3rem 0.55rem;
+    border-radius: 999px;
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 0.68rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    box-shadow: 0 4px 14px rgba(182, 245, 66, 0.4);
   }
 
   .list_group {
     position: relative;
-    
-    input[type="radio"] {
+
+    input[type="radio"],
+    .radio_input {
       position: absolute;
       opacity: 0;
       width: 0;
       height: 0;
       pointer-events: none;
-      
+
       &:focus + .list_group_item {
-        box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.2);
+        box-shadow: 0 0 0 3px rgba(0, 229, 255, 0.35);
         outline: none;
       }
     }
-    
+
     .list_group_item {
       display: block;
-      padding: 1.5rem;
-      border: 2px solid #e2e8f0;
+      padding: 1.1rem 1.25rem;
+      border: 1px solid rgba(15, 15, 26, 0.1);
       border-radius: 16px;
       cursor: pointer;
-      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1),
+        border-color 0.25s ease,
+        box-shadow 0.25s ease,
+        background 0.25s ease;
       background: #ffffff;
       position: relative;
       overflow: hidden;
-      
+
       &::before {
         content: '';
         position: absolute;
-        top: 0;
-        left: 0;
-        right: 0;
-        bottom: 0;
-        background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+        inset: 0;
+        background: linear-gradient(
+          110deg,
+          transparent 30%,
+          rgba(255, 45, 123, 0.05) 50%,
+          transparent 70%
+        );
+        background-size: 200% 100%;
         opacity: 0;
         transition: opacity 0.3s ease;
+        pointer-events: none;
       }
-      
+
       &:hover:not(.disabled) {
-        background: #fafbfc;
-        border-color: #cbd5e0;
+        background: #f7f7fc;
+        border-color: rgba(0, 184, 212, 0.45);
         transform: translateY(-2px);
-        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.12);
-        
-        &::before {
-          opacity: 1;
-        }
-        
+        box-shadow: 0 8px 24px rgba(15, 15, 26, 0.1),
+          0 0 0 1px rgba(0, 184, 212, 0.2);
+
         .denom_value {
-          transform: scale(1.05);
+          transform: scale(1.03);
         }
       }
-      
+
       &.selected {
-        font-weight: bold;
-        
+        font-weight: 600;
+
         &::before {
           opacity: 1;
+          animation: scanSweep 3s ease-in-out infinite;
         }
       }
     }
@@ -160,35 +196,42 @@
     align-items: flex-start;
     position: relative;
     z-index: 2;
+    gap: 0.875rem;
   }
 
   .denom_section {
     display: flex;
     flex-direction: column;
     flex: 1;
+    min-width: 0;
   }
 
   .denom_value {
-    font-size: 1.5rem;
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 1.45rem;
     font-weight: 700;
-    color: #2d3748;
-    line-height: 1.2;
+    color: #0f0f1a;
+    line-height: 1.1;
     margin-bottom: 0.25rem;
-    transition: all 0.3s ease;
+    transition: transform 0.25s ease;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
   }
 
   .value_label {
-    font-size: 0.8rem;
-    color: #718096;
-    font-weight: 500;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.7rem;
+    color: #8a8aa3;
+    font-weight: 600;
     text-transform: uppercase;
-    letter-spacing: 0.5px;
-    margin-bottom: 0.5rem;
+    letter-spacing: 0.08em;
+    margin-bottom: 0.4rem;
   }
 
   .option_name {
-    font-size: 0.875rem;
-    color: #4a5568;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.78rem;
+    color: #6b6b85;
     font-weight: 500;
     line-height: 1.3;
   }
@@ -198,41 +241,51 @@
     flex-direction: column;
     align-items: flex-end;
     text-align: right;
+    flex-shrink: 0;
   }
 
   .price_container {
     display: flex;
     flex-direction: column;
     align-items: flex-end;
-    gap: 0.25rem;
+    gap: 0.2rem;
   }
 
   .original_price {
-    font-size: 0.875rem;
-    color: #a0aec0;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.78rem;
+    color: #a0a0b8;
     text-decoration: line-through;
     font-weight: 500;
+    font-variant-numeric: tabular-nums;
   }
 
   .discounted_price {
-    font-size: 1.25rem;
-    color: #22c55e;
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 1.1rem;
+    color: #16a34a;
     font-weight: 700;
     line-height: 1.2;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.01em;
   }
 
   .current_price {
-    font-size: 1.25rem;
-    color: #2d3748;
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 1.1rem;
+    color: #0f0f1a;
     font-weight: 700;
     line-height: 1.2;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.01em;
   }
 
   .selection_indicator {
     position: absolute;
-    top: 1rem;
-    right: 1rem;
-    color: #667eea;
+    top: 0.6rem;
+    right: 0.6rem;
+    color: #ff2d7b;
+    filter: drop-shadow(0 0 6px rgba(255, 45, 123, 0.6));
     animation: scaleIn 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55);
     z-index: 3;
   }
@@ -258,6 +311,18 @@
   }
 }
 
+@keyframes chargeIn {
+  0% {
+    transform: translateY(-3px) scale(0.98);
+  }
+  60% {
+    transform: translateY(-4px) scale(1.02);
+  }
+  100% {
+    transform: translateY(-3px) scale(1);
+  }
+}
+
 @keyframes pulse {
   0%, 100% {
     transform: scale(1);
@@ -278,140 +343,74 @@
   }
 }
 
-// Responsive Design
+@keyframes scanSweep {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+// Responsive
 @media (max-width: 768px) {
   .nominal_option {
-    margin-top: 0.75rem;
-    
     .list_group_item {
-      padding: 1.25rem;
+      padding: 1rem;
     }
-    
+
     .nominal_content {
       flex-direction: column;
       align-items: flex-start;
-      gap: 1rem;
+      gap: 0.75rem;
     }
-    
+
     .price_section {
       align-items: flex-start;
       text-align: left;
       width: 100%;
     }
-    
+
     .price_container {
       align-items: flex-start;
       flex-direction: row;
       gap: 0.75rem;
     }
-    
+
     .denom_value {
-      font-size: 1.375rem;
+      font-size: 1.3rem;
     }
-    
+
     .selection_indicator {
-      top: 0.75rem;
-      right: 0.75rem;
+      top: 0.5rem;
+      right: 0.5rem;
     }
-    
+
     .badges_container {
-      right: 4px;
-      top: -6px;
+      right: 6px;
+      top: -8px;
     }
   }
 }
 
-// High contrast mode
-@media (prefers-contrast: high) {
-  .nominal_option {
-    .list_group_item {
-      border-width: 3px;
-      
-      &:hover:not(.disabled) {
-        border-color: #000;
-      }
-      
-      &.selected {
-        border-color: #000;
-        background: #fff;
-      }
-    }
-    
-    .denom_value,
-    .current_price,
-    .discounted_price {
-      color: #000;
-    }
-  }
-}
-
-// Dark mode support
-@media (prefers-color-scheme: dark) {
-  .nominal_option {
-    .list_group_item {
-      background: #2d3748;
-      border-color: #4a5568;
-      
-      &:hover:not(.disabled) {
-        background: #374151;
-        border-color: #6b7280;
-      }
-      
-      &.selected {
-        background: rgba(102, 126, 234, 0.2);
-        border-color: #667eea;
-      }
-    }
-    
-    .denom_value {
-      color: #e2e8f0;
-    }
-    
-    .value_label {
-      color: #a0aec0;
-    }
-    
-    .option_name {
-      color: #cbd5e0;
-    }
-    
-    .current_price {
-      color: #e2e8f0;
-    }
-    
-    .original_price {
-      color: #718096;
-    }
-  }
-}
-
-// Reduced motion preference
 @media (prefers-reduced-motion: reduce) {
   .nominal_option {
     animation: none;
-    
+
     .list_group_item {
       transition: none;
-      
+
       &:hover:not(.disabled) {
         transform: none;
       }
+
+      &.selected::before {
+        animation: none;
+      }
     }
-    
+
     .popular_badge {
       animation: none;
     }
-    
+
     .selection_indicator {
       animation: none;
-    }
-    
-    .denom_value {
-      transition: none;
-      
-      &:hover {
-        transform: none;
-      }
     }
   }
 }

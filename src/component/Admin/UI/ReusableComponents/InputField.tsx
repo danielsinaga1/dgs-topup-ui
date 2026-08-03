@@ -107,32 +107,42 @@ const InputField = React.forwardRef<IImperativeHandler, Props>((props, ref) => {
   const translatedPlaceholder = placeholder ? t(placeholder) : "";
   const translatedError = errorMessage ? t(errorMessage) : "";
 
+  const fieldMarkup = (
+    <div className={`${classes.input_container} ${additionalClasses} ${showErrorMessage ? classes.error : ""}`}>
+      <input
+        ref={inputRef}
+        type={type}
+        name={name}
+        id={id}
+        className={classes.form}
+        value={value}
+        onChange={handleChange}
+        onBlur={handleBlur}
+        placeholder={translatedPlaceholder}
+        required={required}
+        disabled={disabled}
+        minLength={minLength}
+        maxLength={maxLength}
+        autoComplete={autoComplete}
+        aria-invalid={showErrorMessage}
+      />
+      {showErrorMessage && (
+        <div className={classes.error_message}>
+          {translatedError || t("Please enter a valid value")}
+        </div>
+      )}
+    </div>
+  );
+
+  // Skip the FormSection wrap when no label is provided — the caller is
+  // already inside a parent FormSection (avoids double-nested numbered cards).
+  if (!label) {
+    return fieldMarkup;
+  }
+
   return (
     <FormSection title={translatedLabel}>
-      <div className={`${classes.input_container} ${additionalClasses} ${showErrorMessage ? classes.error : ""}`}>
-        <input
-          ref={inputRef}
-          type={type}
-          name={name}
-          id={id}
-          className={classes.form}
-          value={value}
-          onChange={handleChange}
-          onBlur={handleBlur}
-          placeholder={translatedPlaceholder}
-          required={required}
-          disabled={disabled}
-          minLength={minLength}
-          maxLength={maxLength}
-          autoComplete={autoComplete}
-          aria-invalid={showErrorMessage}
-        />
-        {showErrorMessage && (
-          <div className={classes.error_message}>
-            {translatedError || t("Please enter a valid value")}
-          </div>
-        )}
-      </div>
+      {fieldMarkup}
     </FormSection>
   );
 });

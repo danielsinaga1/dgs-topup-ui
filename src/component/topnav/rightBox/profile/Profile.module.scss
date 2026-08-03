@@ -1,26 +1,132 @@
 @use "../../../../scss/abstracts/" as *;
 
+.wrapper {
+  position: relative;
+}
+
 .profile {
-  @include flex();
-  //   margin-left: auto;
-  &__avatar {
-    display: flex;
-    width: 40px;
-    height: 40px;
-    border-radius: 50%;
-    overflow: hidden;
-    margin: 0 0.5rem;
-    & img {
-      object-fit: cover;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: none;
+  border: none;
+  cursor: pointer;
+  border-radius: 10px;
+  padding: 6px 10px 6px 6px;
+  transition: background 0.15s;
+  color: var(--text-color);
+
+  &:hover {
+    background: var(--bgc, #f1f5f9);
+  }
+
+  &__caret {
+    font-size: 16px;
+    color: var(--text-secondary, #64748b);
+    flex-shrink: 0;
+    transition: transform 0.2s ease;
+
+    &.open {
+      transform: rotate(180deg);
     }
   }
 
-  &__userName {
-    font-size: $fontSizeBodyLarge;
-    white-space: nowrap;
+  &__avatar {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #6366f1, #8b5cf6);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    letter-spacing: 0.5px;
+    box-shadow: 0 2px 8px rgba(99, 102, 241, 0.3);
   }
+
+  &__info {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1px;
+    text-align: left;
+  }
+
+  &__userName {
+    font-size: 13.5px;
+    font-weight: 600;
+    white-space: nowrap;
+    line-height: 1.2;
+    color: var(--text-color);
+  }
+
   &__role {
-    font-size: $fontSizeBodyMedium;
-    color: darkgray;
+    font-size: 11px;
+    color: var(--text-secondary, #64748b);
+    white-space: nowrap;
+    line-height: 1.2;
+  }
+}
+
+.menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  min-width: 200px;
+  background: var(--bgc-secondary, #fff);
+  border: 1px solid var(--border-color, #e2e8f0);
+  border-radius: 12px;
+  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.18);
+  padding: 6px;
+  z-index: 1000;
+  animation: profileMenuIn 0.15s ease;
+
+  &__item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    background: none;
+    border: none;
+    cursor: pointer;
+    border-radius: 8px;
+    padding: 9px 12px;
+    font-size: 13.5px;
+    font-weight: 500;
+    color: var(--text-color);
+    text-align: left;
+    transition: background 0.15s;
+
+    &:hover {
+      background: var(--bgc, #f1f5f9);
+    }
+  }
+
+  &__divider {
+    height: 1px;
+    background: var(--border-color, #e2e8f0);
+    margin: 6px 4px;
+  }
+
+  &__logout {
+    color: #ef4444;
+
+    &:hover {
+      background: rgba(239, 68, 68, 0.1);
+    }
+  }
+}
+
+@keyframes profileMenuIn {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
   }
 }
