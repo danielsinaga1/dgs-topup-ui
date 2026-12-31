@@ -1,8 +1,6 @@
 import React, { useState, useMemo, useCallback } from "react";
 import { Icon } from "@iconify/react";
-import { useTranslation } from "react-i18next";
 import Card from "../UI/card/Card";
-import Badge from "../UI/badge/Badge";
 import classes from "./Orders.module.scss";
 
 interface Order {
@@ -62,7 +60,6 @@ const SummaryCard: React.FC<{ icon: string; label: string; value: string | numbe
 const ITEMS_PER_PAGE = 8;
 
 function Orders() {
-  const { t } = useTranslation();
   const [filter, setFilter] = useState<FilterStatus>("all");
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(0);

@@ -1,9 +1,8 @@
 import React, { useState, useEffect, useContext, useCallback, useMemo } from "react";
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation, type Location } from "react-router-dom";
 import { useWindowSize } from "usehooks-ts";
 import { useTranslation } from "react-i18next";
 import { Icon } from "@iconify/react";
-import { images } from "../constants";
 import sidebarNav, { NavItem } from "../../../config/sidebarNav";
 import SidebarContext from "../../../store/sidebarContext";
 import LoginContext from "../../../store/loginContext";
@@ -38,20 +37,22 @@ const useKeyboardNavigation = (
         e.preventDefault();
         setActiveIndex((activeIndex - 1 + totalItems) % totalItems);
         break;
-      case 'ArrowRight':
+      case 'ArrowRight': {
         e.preventDefault();
         const currentNav = sidebarNav[activeIndex];
         if (currentNav?.isTree && !expandedItems[currentNav.section]) {
           toggleTreeItem(currentNav.section);
         }
         break;
-      case 'ArrowLeft':
+      }
+      case 'ArrowLeft': {
         e.preventDefault();
         const currentNavLeft = sidebarNav[activeIndex];
         if (currentNavLeft?.isTree && expandedItems[currentNavLeft.section]) {
           toggleTreeItem(currentNavLeft.section);
         }
         break;
+      }
     }
   }, [activeIndex, setActiveIndex, expandedItems, toggleTreeItem]);
 
@@ -61,7 +62,7 @@ const useKeyboardNavigation = (
   }, [handleKeyDown]);
 };
 
-const useActiveNavigation = (location: any) => {
+const useActiveNavigation = (location: Location) => {
   return useMemo(() => {
     const pathSegments = location.pathname.split("/").filter(Boolean);
     const curPath = pathSegments[0] || "";
@@ -78,7 +79,7 @@ const useActiveNavigation = (location: any) => {
   }, [location.pathname]);
 };
 
-const useSidebarState = (location: any) => {
+const useSidebarState = (location: Location) => {
   const [state, setState] = useState<SidebarState>({
     activeIndex: 0,
     expandedItems: {},
@@ -344,16 +345,11 @@ const Sidebar: React.FC = React.memo(() => {
       <div className={classes.sidebar__logo}>
         <Link 
           to="/admin" 
-          aria-label={t('goToHome', 'Go to home')}
+          aria-label="DGS Store, dashboard"
           onClick={closeSidebar}
         >
-          <img 
-            src={images.logo} 
-            alt={t('logoAlt', 'MGSTORE Logo')} 
-            loading="lazy"
-            width="120"
-            height="40"
-          />
+          <span className="dgs-emblem" aria-hidden="true" />
+          <span className={classes.storeName}>DGS Store</span>
         </Link>
       </div>
 

@@ -1,13 +1,12 @@
-
+import { Navigate, useLocation } from 'react-router-dom';
+import { useLogin } from '../store/loginContext';
 import LoginBox from '../component/Admin/login/Login';
-import classes from '../component/Admin/login/Login.module.scss'
 
-function Login() {
-  return (
-    <div className={classes.loginPage}>
-      <LoginBox />
-    </div>
-  );
+export default function Login() {
+  const { isLoggedIn } = useLogin();
+  const { state } = useLocation();
+  const path = state?.from?.pathname;
+  return isLoggedIn
+    ? <Navigate to={typeof path === 'string' && path.startsWith('/admin/') ? path : '/admin'} replace />
+    : <LoginBox />;
 }
-
-export default Login;

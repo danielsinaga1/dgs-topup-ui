@@ -1,26 +1,13 @@
-import React, { createContext, useContext, useState, ReactNode } from "react";
-import { api } from "../api/apiClient";
-
-interface User {
-  id: number;
-  username: string;
-  email: string;
-  roles: string[];
-}
-
-interface JwtResponse {
-  accessToken: string;
-  tokenType: string;
-  id: number;
-  username: string;
-  email: string;
-  roles: string[];
-}
+import { createContext, useContext, useEffect, useState, ReactNode } from 'react';
+import { authService, User } from '../api/authService';
 
 interface LoginContextType {
   isLoggedIn: boolean;
-  login: (username: string, password: string) => Promise<void>;
-  logout: () => void;
+  checking: boolean;
+  setupAvailable: boolean;
+  unavailable: boolean;
+  login: (username: string, password: string, remember?: boolean, setupKey?: string) => Promise<void>;
+  logout: () => Promise<void>;
   user: User | null;
 }
 
@@ -28,59 +15,49 @@ const LoginContext = createContext<LoginContextType | undefined>(undefined);
 
 export const useLogin = () => {
   const context = useContext(LoginContext);
-  if (!context) {
-    throw new Error("useLogin must be used within a LoginProvider");
-  }
+  if (!context) throw new Error('useLogin must be used within a LoginProvider');
   return context;
 };
 
-export const LoginProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
-  const [isLoggedIn, setIsLoggedIn] = useState(() =>
-    localStorage.getItem("isLoggedIn") === "true"
-  );
+export function LoginProvider({children}: {children: ReactNode}) {
+  const [user, setUser] = useState<User | null>(null);
+  const [checking, setChecking] = useState(true);
+  const [setupAvailable, setSetup] = useState(false);
+  const [unavailable, setUnavailable] = useState(false);
 
-  const [user, setUser] = useState<User | null>(() => {
-    const storedUser = localStorage.getItem("user");
-    return storedUser ? JSON.parse(storedUser) : null;
-  });
-
-  const login = async (username: string, password: string) => {
-    const data = await api.post<JwtResponse>("/api/v1/auth/login", { username, password });
-
-    const userData: User = {
-      id: data.id,
-      username: data.username,
-      email: data.email,
-      roles: data.roles,
+  useEffect(() => {
+    let active = true;
+    const clear = () => setUser(null);
+    window.addEventListener('dgs:session-ended', clear);
+    authService.me().then(state => {
+      if (!active) return;
+      setUser(state.user);
+      setSetup(state.setupAvailable);
+    }).catch(() => {
+      if (active) setUnavailable(true);
+    }).finally(() => {
+      if (active) setChecking(false);
+    });
+    return () => {
+      active = false;
+      window.removeEventListener('dgs:session-ended', clear);
     };
+  }, []);
 
-    setIsLoggedIn(true);
-    setUser(userData);
-    localStorage.setItem("jwt_token", data.accessToken);
-    localStorage.setItem("isLoggedIn", "true");
-    localStorage.setItem("user", JSON.stringify(userData));
+  const login: LoginContextType['login'] = async (...args) => {
+    setUser(await authService.login(...args));
+    setSetup(false);
+    setUnavailable(false);
   };
 
-  const logout = () => {
-    setIsLoggedIn(false);
+  async function logout() {
+    await authService.logout();
     setUser(null);
-    localStorage.removeItem("isLoggedIn");
-    localStorage.removeItem("user");
-    localStorage.removeItem("jwt_token");
-  };
+  }
 
-  const contextValue: LoginContextType = {
-    isLoggedIn,
-    login,
-    logout,
-    user
-  };
-
-  return (
-    <LoginContext.Provider value={contextValue}>
-      {children}
-    </LoginContext.Provider>
-  );
-};
+  return <LoginContext.Provider value={{ isLoggedIn: !!user, user, checking, setupAvailable, unavailable, login, logout }}>
+    {children}
+  </LoginContext.Provider>;
+}
 
 export default LoginContext;

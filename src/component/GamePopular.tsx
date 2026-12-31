@@ -1,60 +1,30 @@
-import React, { memo } from 'react';
-import { Icon } from '@iconify/react';
-import styles from './GamePopular.module.scss';
+import { Heart } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import type { Game } from './catalog';
+import s from './GamePopular.module.scss';
 
-interface GamePopularProps {
-  title: string;
-  publisher: string;
-  image: string;
-  id: string | number;
-  rank: number;
-  onClick: (id: string | number) => void;
+interface Props {
+  game: Game;
+  favorite: boolean;
+  toggle: () => void;
+  featured?: boolean;
 }
 
-const GamePopular: React.FC<GamePopularProps> = memo(({ title, publisher, image, id, rank, onClick }) => {
-  const isTop3 = rank <= 3;
-
+export default function GameCard({ game, favorite, toggle, featured }: Props) {
+  const { id, name, imgSrc, publisher } = game;
   return (
-    <div
-      className={`${styles.game_item} ${isTop3 ? styles.top3 : ''}`}
-      onClick={() => onClick(id)}
-    >
-      <span className={styles.game_rank}>
-        {String(rank).padStart(2, '0')}
-      </span>
-
-      <div className={styles.game_icon}>
-        <img
-          src={image}
-          alt={`Cover image of ${title}`}
-          loading="lazy"
-          className={styles.game_image}
-        />
-      </div>
-
-      <div className={styles.game_name}>
-        <h5>{title}</h5>
-        <p>
-          {publisher}
-          {isTop3 && (
-            <span className={styles.hotBadge}>
-              <Icon icon="ph:fire-fill" width="10" height="10" />
-              Hot
-            </span>
-          )}
-        </p>
-      </div>
-
-      <Icon
-        icon="ph:arrow-right-bold"
-        width="16"
-        height="16"
-        className={styles.game_arrow}
-      />
-    </div>
+    <article className={featured ? s.featured : s.tile}>
+      <Link to={'/game-detail/' + id} aria-label={'Top up ' + name}>
+        <img src={imgSrc} alt="" loading={featured ? 'eager' : 'lazy'} />
+        <div className={s.details}>
+          <h3>{name}</h3>
+          <p>{publisher}</p>
+        </div>
+      </Link>
+      <button type="button" aria-pressed={favorite} onClick={toggle} aria-label={'Favorit ' + name}
+        title={favorite ? 'Hapus dari favorit' : 'Tambah ke favorit'}>
+        <Heart size={17} fill={favorite ? 'currentColor' : 'none'} strokeWidth={2.2} />
+      </button>
+    </article>
   );
-});
-
-GamePopular.displayName = 'GamePopular';
-
-export default GamePopular;
+}

@@ -1,5 +1,4 @@
-import { useEffect, createContext, ReactNode, FC, useContext } from "react";
-import { useLocalStorage } from "usehooks-ts";
+import { useEffect, createContext, ReactNode, FC, useContext, useState } from "react";
 
 type ThemeContextType = {
   theme: string;
@@ -16,7 +15,9 @@ interface ThemeContextProviderProps {
 }
 
 export const ThemeContextProvider: FC<ThemeContextProviderProps> = ({ children }) => {
-  const [theme, setTheme] = useLocalStorage("theme", "light");
+  // Not read from localStorage: the admin layout is light only and has no switch, so a
+  // dark theme saved by the old layout would leave white titles on a light background.
+  const [theme, setTheme] = useState("light");
 
   useEffect(() => {
     document.documentElement.setAttribute("theme", theme);

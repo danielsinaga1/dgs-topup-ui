@@ -1,4 +1,4 @@
-const BASE = import.meta.env.VITE_API_URL ?? 'http://localhost:8005';
+const BASE = (import.meta.env.VITE_API_URL ?? 'http://localhost:8006').replace(/\/$/, '');
 
 export interface BackendResponse<T = unknown> {
   status: 'SUCCESS' | 'ERROR';
@@ -13,23 +13,20 @@ export interface BackendResponse<T = unknown> {
 }
 
 async function req<T>(path: string, init: RequestInit = {}): Promise<T> {
-  const token = localStorage.getItem('jwt_token');
   const headers = new Headers(init.headers as HeadersInit);
 
-  if (token) headers.set('Authorization', `Bearer ${token}`);
-  if (!(init.body instanceof FormData) && !headers.has('Content-Type')) {
+  if (init.body && !(init.body instanceof FormData) && !headers.has('Content-Type')) {
     headers.set('Content-Type', 'application/json');
   }
 
-  const res = await fetch(`${BASE}${path}`, { ...init, headers });
+  const res = await fetch(`${BASE}${path}`, { ...init, headers, credentials: 'include', signal: AbortSignal.timeout(20000) })
+    .catch(() => { throw new Error('Layanan tidak dapat dihubungi. Coba lagi sebentar.'); });
 
-  if (res.status === 401) {
-    localStorage.removeItem('jwt_token');
-    localStorage.removeItem('isLoggedIn');
-    localStorage.removeItem('user');
-    window.location.href = '/login';
-    throw new Error('Session expired. Please log in again.');
+  if (res.status === 401 && !path.startsWith('/api/v1/auth/')) {
+    window.dispatchEvent(new Event('dgs:session-ended'));
   }
+  if (res.status === 429) throw new Error('Terlalu banyak percobaan. Tunggu sebentar dan coba lagi.');
+  if (res.status >= 500) throw new Error('Layanan sedang bermasalah. Silakan coba lagi.');
 
   const body: BackendResponse<T> = await res.json().catch(() => ({} as BackendResponse<T>));
 

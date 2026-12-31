@@ -1,541 +1,173 @@
-import { useMemo, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { Carousel } from 'react-bootstrap';
-import Accordion from 'react-bootstrap/Accordion';
-import { motion } from 'framer-motion';
-import { Icon } from '@iconify/react';
-
-import carouselML from '../assets/img/ml-bg.png';
-import carouselPUBG from '../assets/img/pubgm-bg.png';
-import carouselValorant from '../assets/img/valorant-bg.png';
-import carouselGrowtopia from '../assets/img/growtopia-bg.png';
-
-import { gameData, gamecard, paymentLogos } from './data';
-import GamePopular from './GamePopular';
-import Footer from './HomePage/Footer/Footer';
-import HeaderMenu from './HomePage/Header/HeaderMenu';
-
+import { useState } from 'react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { useLocalStorage } from 'usehooks-ts';
+import {
+  ArrowRight, ArrowUpDown, ChevronDown, CircleHelp, Gamepad2, Heart, LayoutGrid,
+  SearchX, Ticket, X,
+} from 'lucide-react';
+import { gameData } from './data';
+import { searchGames, type Game } from './catalog';
+import GameBanner from './GameBanner';
+import GameCard from './GamePopular';
+import { voucherCategories } from './HomePage/vouchers';
 import s from './HomePage.module.scss';
 
-interface CarouselSlide {
-  id: number;
-  imgSrc: string;
-  badge: string;
-  title: string;
-  subtitle: string;
-  cta: string;
-}
-
-interface TrustItem {
-  icon: string;
-  tone: 'iconMagenta' | 'iconCyan' | 'iconLime';
-  title: string;
-  desc: string;
-}
-
-interface VoucherCategory {
-  id: string;
-  label: string;
-  icon: string;
-  items: { id: number; title: string; price: string; icon: string }[];
-}
-
-interface NewsItem {
-  id: number;
-  category: string;
-  date: string;
-  title: string;
-  excerpt: string;
-  image: string;
-}
-
-const CAROUSEL_SLIDES: CarouselSlide[] = [
-  {
-    id: 1,
-    imgSrc: carouselML,
-    badge: 'Promo Spesial',
-    title: 'Top Up Diamond MLBB +15% Bonus',
-    subtitle: 'Bayar pakai QRIS atau e-wallet apapun, langsung dapat bonus diamond ekstra.',
-    cta: 'Top Up Sekarang',
-  },
-  {
-    id: 2,
-    imgSrc: carouselValorant,
-    badge: 'Limited Drop',
-    title: 'Valorant Points Lebih Murah',
-    subtitle: 'Harga termurah se-Indonesia. Proses instan langsung ke akun Riot kamu.',
-    cta: 'Beli VP',
-  },
-  {
-    id: 3,
-    imgSrc: carouselPUBG,
-    badge: 'Event PUBG',
-    title: 'UC PUBG Mobile Diskon Hingga 12%',
-    subtitle: 'Naik tier lebih cepat dengan harga paling kompetitif.',
-    cta: 'Top Up UC',
-  },
-  {
-    id: 4,
-    imgSrc: carouselGrowtopia,
-    badge: 'Featured',
-    title: 'World Lock Growtopia Aman Resmi',
-    subtitle: 'Pengiriman cepat, dijamin tidak banned. Tersedia 24/7.',
-    cta: 'Beli Sekarang',
-  },
-];
-
-const TRUST_ITEMS: TrustItem[] = [
-  {
-    icon: 'ph:lightning-fill',
-    tone: 'iconMagenta',
-    title: 'Proses Instan',
-    desc: 'Top up otomatis dalam hitungan detik.',
-  },
-  {
-    icon: 'ph:shield-check-fill',
-    tone: 'iconCyan',
-    title: 'Transaksi Aman',
-    desc: '256-bit encryption & QRIS resmi.',
-  },
-  {
-    icon: 'ph:medal-fill',
-    tone: 'iconLime',
-    title: 'Partner Resmi',
-    desc: 'Bekerja sama langsung dengan publisher.',
-  },
-];
-
-const VOUCHER_CATEGORIES: VoucherCategory[] = [
-  {
-    id: 'pulsa',
-    label: 'Pulsa & Data',
-    icon: 'ph:device-mobile-fill',
-    items: [
-      { id: 1, title: 'Pulsa Telkomsel 50K', price: 'Rp 50.500', icon: 'ph:signal-high-bold' },
-      { id: 2, title: 'XL Data 10GB', price: 'Rp 65.000', icon: 'ph:wifi-high-bold' },
-      { id: 3, title: 'Indosat 100K', price: 'Rp 99.500', icon: 'ph:signal-high-bold' },
-      { id: 4, title: 'Tri Unlimited 1 Bulan', price: 'Rp 89.000', icon: 'ph:wifi-high-bold' },
-    ],
-  },
-  {
-    id: 'ewallet',
-    label: 'E-Wallet',
-    icon: 'ph:wallet-fill',
-    items: [
-      { id: 1, title: 'GoPay 100K', price: 'Rp 100.000', icon: 'ph:wallet-bold' },
-      { id: 2, title: 'OVO 50K', price: 'Rp 50.000', icon: 'ph:wallet-bold' },
-      { id: 3, title: 'DANA 200K', price: 'Rp 200.000', icon: 'ph:wallet-bold' },
-      { id: 4, title: 'ShopeePay 75K', price: 'Rp 75.000', icon: 'ph:wallet-bold' },
-    ],
-  },
-  {
-    id: 'streaming',
-    label: 'Streaming',
-    icon: 'ph:play-circle-fill',
-    items: [
-      { id: 1, title: 'Netflix 1 Bulan', price: 'Rp 65.000', icon: 'ph:television-bold' },
-      { id: 2, title: 'Spotify Premium', price: 'Rp 54.990', icon: 'ph:music-notes-bold' },
-      { id: 3, title: 'Disney+ Hotstar', price: 'Rp 39.000', icon: 'ph:television-bold' },
-      { id: 4, title: 'Vidio Diamond', price: 'Rp 49.000', icon: 'ph:film-strip-bold' },
-    ],
-  },
-  {
-    id: 'utility',
-    label: 'Tagihan',
-    icon: 'ph:plug-charging-fill',
-    items: [
-      { id: 1, title: 'Token PLN 100K', price: 'Rp 102.500', icon: 'ph:lightning-bold' },
-      { id: 2, title: 'PDAM Bulanan', price: 'Sesuai tagihan', icon: 'ph:drop-half-bottom-bold' },
-      { id: 3, title: 'BPJS Kesehatan', price: 'Sesuai tagihan', icon: 'ph:first-aid-bold' },
-      { id: 4, title: 'Indihome / Telkom', price: 'Sesuai tagihan', icon: 'ph:globe-bold' },
-    ],
-  },
-];
-
-const fadeUp = {
-  hidden: { opacity: 0, y: 24 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0.5, ease: [0.4, 0, 0.2, 1] as [number, number, number, number] } },
+const popular = [2, 3, 4, 15, 1, 13].map(id => gameData.find(game => game.id === id)!);
+const genres: Record<string, number[]> = {
+  MOBA: [2, 7, 9, 13, 39],
+  'Battle Royale': [3, 4, 10, 11, 21, 33],
+  RPG: [6, 14, 15, 17, 18, 19, 20, 34, 41, 42, 43, 46, 47, 48, 51, 54],
+  FPS: [1, 10, 11, 16, 52],
+  Strategi: [8, 23, 24, 27, 28, 35, 36, 40, 44, 45, 50, 55],
+  Olahraga: [12, 30, 53],
 };
+const questions = [
+  ['Bagaimana cara top up?', 'Pilih game, isi ID akun dan server, lalu pilih nominal serta metode pembayaran. Periksa ID dan total biaya di ringkasan pesanan.'],
+  ['Di mana saya bisa melihat ID akun?', 'Buka profil di dalam game. Pada Mobile Legends, User ID tercantum di bawah nama pemain dan Zone ID ada di dalam tanda kurung.'],
+  ['Apa saja pilihan pembayarannya?', 'Kamu bisa menghitung biaya dengan QRIS, dompet digital, virtual account, Alfamart, atau Indomaret.'],
+  ['Bagaimana cara mengecek pesanan?', 'Buka Cek Transaksi dan masukkan nomor pesanan. Untuk mencoba fitur ini, gunakan nomor contoh yang tersedia di halaman tersebut.'],
+];
 
-const staggerParent = {
-  hidden: {},
-  visible: { transition: { staggerChildren: 0.05 } },
-};
-
-export function HomePage() {
-  const navigate = useNavigate();
-  const [activeVoucher, setActiveVoucher] = useState<string>(VOUCHER_CATEGORIES[0].id);
-
-  const handleGameClick = (gameId: number | string) => {
-    navigate(`/game-detail/${gameId}`);
-  };
-
-  const currentVoucher = useMemo(
-    () => VOUCHER_CATEGORIES.find(c => c.id === activeVoucher) ?? VOUCHER_CATEGORIES[0],
-    [activeVoucher]
+function PopularIcon() {
+  return (
+    <svg width="27" height="30" viewBox="0 0 28 32" aria-hidden="true">
+      <defs><linearGradient id="flame" x1="0" y1="0" x2="0" y2="1">
+        <stop stopColor="#ffb221"/><stop offset="1" stopColor="#ff4436"/>
+      </linearGradient></defs>
+      <path fill="url(#flame)" d="M12 1c6 3 10 9 9 14 2-1 3-4 3-5 8 13-1 21-10 21C2 31-3 20 5 10c0 3 1 5 3 6 0-7 6-8 4-15Z" />
+      <path fill="#ffda5a" d="M15 15c1 6 6 7 4 12-2 6-12 4-11-2 0-2 1-4 3-6 0 2 0 3 1 4 0-4 3-5 3-8Z" />
+    </svg>
   );
+}
 
-  // Build news items from existing game data so we always have real images
-  const newsItems: NewsItem[] = useMemo(() => {
-    const sources = gamecard.slice(0, 3);
-    const meta = [
-      {
-        category: 'Promo',
-        title: 'Event Double Diamond MLBB Berlangsung 7 Hari',
-        excerpt: 'Setiap top up minimum 100 diamond, dapatkan tambahan 50 diamond gratis langsung di akun kamu.',
-      },
-      {
-        category: 'News',
-        title: 'PUBG Mobile Rilis Season Baru dengan Reward Eksklusif',
-        excerpt: 'Top up UC kamu lebih awal dan dapatkan akses Royal Pass dengan diskon spesial dari MG Store.',
-      },
-      {
-        category: 'Tips',
-        title: 'Cara Top Up Tanpa Banned: Panduan Lengkap',
-        excerpt: 'Tips lengkap supaya akun game kamu tetap aman saat top up dari platform pihak ketiga.',
-      },
-    ];
-    return sources.map((g, i) => ({
-      id: g.id,
-      category: meta[i].category,
-      date: '24 Mei 2026',
-      title: meta[i].title,
-      excerpt: meta[i].excerpt,
-      image: g.gameLogo,
-    }));
-  }, []);
+function Vouchers() {
+  const [category, setCategory] = useState(voucherCategories[0]);
+  return (
+    <section className={s.section} id="voucher">
+      <div className={s.heading}>
+        <h2><Ticket /> Produk Digital</h2><span className={s.soon}>Segera hadir</span>
+      </div>
+      <div className={s.filters}>
+        {voucherCategories.map(group => (
+          <button type="button" key={group.id} aria-pressed={category === group}
+            onClick={() => setCategory(group)}>{group.label}</button>
+        ))}
+      </div>
+      <div className={s.vouchers}>
+        {category.items.map(item => <div key={item.id}>{item.title}<span>{item.price}</span></div>)}
+      </div>
+    </section>
+  );
+}
 
-  const paymentTrack = useMemo(() => [...paymentLogos, ...paymentLogos], []);
+function Catalog({ query, favorites, card }: {
+  query: string;
+  favorites: number[];
+  card: (game: Game) => React.ReactNode;
+}) {
+  const navigate = useNavigate();
+  const { search, hash, state } = useLocation();
+  // Keep this list's filters and visible items on its browser history entry.
+  const { genre, sort, limit }: { genre: string; sort: string; limit: number } =
+    state?.catalog ?? { genre: 'Semua', sort: 'Rekomendasi', limit: 12 };
+  const update = (changes: { genre?: string; sort?: string; limit?: number }) => {
+    navigate({ search, hash }, {
+      replace: true, preventScrollReset: true, state: { catalog: { genre, sort, limit, ...changes } },
+    });
+  };
+  const results = searchGames(query).filter(game => {
+    if (genre === 'Favorit') return favorites.includes(game.id);
+    return genre === 'Semua' || genres[genre].includes(game.id);
+  });
+  if (sort !== 'Rekomendasi') {
+    results.sort((a, b) => a.name.localeCompare(b.name, 'id') * (sort === 'A–Z' ? 1 : -1));
+  } else if (!query && genre === 'Semua') {
+    // Give other games space directly below the featured row.
+    results.sort((a, b) => Number(popular.includes(a)) - Number(popular.includes(b)));
+  }
+
+  return (
+    <section className={s.section} id="catalog">
+      <div className={s.heading}>
+        <h2><Gamepad2 size={29} />{query ? 'Hasil Pencarian' : 'Semua Game'}</h2>
+        <label className={s.order}>
+          <ArrowUpDown size={16} />
+          <select value={sort} aria-label="Urutkan game" onChange={e => update({ sort: e.target.value })}>
+            <option>Rekomendasi</option><option>A–Z</option><option>Z–A</option>
+          </select>
+          <ChevronDown size={15} />
+        </label>
+      </div>
+      {query && <Link to="/#catalog" className={s.query}>“{query}” <X size={16} aria-label="Hapus pencarian" /></Link>}
+      <div className={s.filters} role="group" aria-label="Filter game">
+        {['Semua', 'Favorit', ...Object.keys(genres)].map(label => (
+          <button type="button" key={label} aria-pressed={genre === label}
+            onClick={() => update({ genre: label, limit: 12 })}>
+            {label === 'Semua' && <LayoutGrid size={16} />}
+            {label === 'Favorit' && <Heart size={16} />}
+            {label}{label === 'Favorit' && !!favorites.length && ' (' + favorites.length + ')'}
+          </button>
+        ))}
+      </div>
+      {results.length ? (
+        <>
+          <div className={s.grid}>{results.slice(0, limit).map(game => card(game))}</div>
+          {limit < results.length && (
+            <button type="button" className={s.more} onClick={() => update({ limit: limit + 12 })}>
+              Lihat lebih banyak <ChevronDown size={17} />
+            </button>
+          )}
+        </>
+      ) : (
+        <div className={s.empty} role="status">
+          <SearchX size={32} />
+          <p>{genre === 'Favorit' && !favorites.length
+            ? 'Ketuk ikon hati pada game untuk menyimpannya di sini.'
+            : 'Game tidak ditemukan. Coba kata kunci atau kategori lain.'}</p>
+          <Link to="/#catalog">Tampilkan semua game</Link>
+        </div>
+      )}
+    </section>
+  );
+}
+
+export default function HomePage() {
+  const { search } = useLocation();
+  const query = new URLSearchParams(search).get('q')?.trim() ?? '';
+  const [favorites, setFavorites] = useLocalStorage<number[]>('dgs-favorites', []);
+  const card = (game: Game, featured = false) => (
+    <GameCard key={game.id} game={game} featured={featured} favorite={favorites.includes(game.id)}
+      toggle={() => setFavorites(ids => ids.includes(game.id)
+        ? ids.filter(id => id !== game.id) : [...ids, game.id])} />
+  );
 
   return (
     <>
-      <HeaderMenu />
-      <main className={s.page}>
-        <div className={s.container}>
-          {/* ============ Hero carousel ============ */}
-          <motion.section
-            className={s.hero}
-            initial="hidden"
-            animate="visible"
-            variants={fadeUp}
-          >
-            <Carousel interval={5000} pause="hover" wrap>
-              {CAROUSEL_SLIDES.map(slide => (
-                <Carousel.Item key={slide.id}>
-                  <img src={slide.imgSrc} alt={slide.title} />
-                  <div className={s.heroOverlay}>
-                    <span className={s.heroBadge}>
-                      <Icon icon="ph:lightning-fill" width="12" height="12" />
-                      {slide.badge}
-                    </span>
-                    <h1 className={s.heroTitle}>{slide.title}</h1>
-                    <p className={s.heroSubtitle}>{slide.subtitle}</p>
-                    <button
-                      type="button"
-                      className={s.heroCta}
-                      onClick={() => handleGameClick(slide.id)}
-                    >
-                      {slide.cta}
-                      <Icon icon="ph:arrow-right-bold" width="16" height="16" />
-                    </button>
-                  </div>
-                </Carousel.Item>
-              ))}
-            </Carousel>
-          </motion.section>
-
-          {/* ============ Trust strip ============ */}
-          <motion.section
-            className={s.trustStrip}
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, amount: 0.3 }}
-            variants={staggerParent}
-          >
-            {TRUST_ITEMS.map(item => (
-              <motion.div key={item.title} className={s.trustItem} variants={fadeUp}>
-                <span className={`${s.trustIcon} ${s[item.tone]}`}>
-                  <Icon icon={item.icon} width="22" height="22" />
-                </span>
-                <div className={s.trustText}>
-                  <p className={s.trustTitle}>{item.title}</p>
-                  <p className={s.trustDesc}>{item.desc}</p>
-                </div>
-              </motion.div>
-            ))}
-          </motion.section>
-
-          {/* ============ Popular games ============ */}
+      {!query && (
+        <>
+          <GameBanner />
           <section className={s.section}>
-            <header className={s.sectionHeader}>
-              <div className={s.sectionTitleBlock}>
-                <span className={s.sectionEyebrow}>Trending</span>
-                <h2 className={s.sectionTitle}>Game Populer Sekarang</h2>
-              </div>
-              <a className={s.sectionLink} href="#catalog">
-                Lihat semua
-                <Icon icon="ph:arrow-right-bold" width="14" height="14" />
-              </a>
-            </header>
-            <motion.div
-              className={s.popularGrid}
-              initial="hidden"
-              whileInView="visible"
-              viewport={{ once: true, amount: 0.15 }}
-              variants={staggerParent}
-            >
-              {gamecard.slice(0, 6).map((game, i) => (
-                <motion.div key={game.id} variants={fadeUp}>
-                  <GamePopular
-                    id={game.id}
-                    title={game.gameTitle}
-                    publisher={game.publisher}
-                    image={game.gameLogo}
-                    rank={i + 1}
-                    onClick={handleGameClick}
-                  />
-                </motion.div>
-              ))}
-            </motion.div>
-          </section>
-
-          {/* ============ Game catalog ============ */}
-          <section className={s.section} id="catalog">
-            <header className={s.sectionHeader}>
-              <div className={s.sectionTitleBlock}>
-                <span className={s.sectionEyebrow}>All games</span>
-                <h2 className={s.sectionTitle}>Pilih Game Favoritmu</h2>
-              </div>
-              <span className={s.sectionLink}>
-                <Icon icon="ph:funnel-bold" width="14" height="14" />
-                Filter
-              </span>
-            </header>
-            <motion.div
-              className={s.catalogGrid}
-              initial="hidden"
-              whileInView="visible"
-              viewport={{ once: true, amount: 0.1 }}
-              variants={staggerParent}
-            >
-              {gameData.map((game, i) => (
-                <motion.button
-                  type="button"
-                  key={game.id}
-                  className={s.gameTile}
-                  onClick={() => handleGameClick(game.id)}
-                  variants={fadeUp}
-                  aria-label={`Top up ${game.name}`}
-                >
-                  <div className={s.tileImageWrap}>
-                    <img
-                      src={game.imgSrc}
-                      alt={game.name}
-                      className={s.tileImage}
-                      loading={i < 4 ? 'eager' : 'lazy'}
-                    />
-                  </div>
-                  {i < 3 && (
-                    <span className={s.tileBadge}>
-                      <Icon icon="ph:fire-fill" width="11" height="11" />
-                      Popular
-                    </span>
-                  )}
-                  <div className={s.tileScrim} />
-                  <div className={s.tileOverlay}>
-                    <Icon icon="ph:lightning-fill" width="14" height="14" />
-                    Top Up
-                  </div>
-                  <div className={s.tileMeta}>
-                    <h3 className={s.tileTitle}>{game.name}</h3>
-                    <p className={s.tilePublisher}>{game.publisher}</p>
-                  </div>
-                </motion.button>
-              ))}
-            </motion.div>
-          </section>
-
-          {/* ============ Voucher categories ============ */}
-          <section className={s.section}>
-            <header className={s.sectionHeader}>
-              <div className={s.sectionTitleBlock}>
-                <span className={s.sectionEyebrow}>Vouchers</span>
-                <h2 className={s.sectionTitle}>Beli Pulsa, E-Wallet & Tagihan</h2>
-              </div>
-            </header>
-
-            <div className={s.tabBar} role="tablist">
-              {VOUCHER_CATEGORIES.map(cat => (
-                <button
-                  type="button"
-                  key={cat.id}
-                  role="tab"
-                  aria-selected={cat.id === activeVoucher}
-                  className={`${s.tabPill} ${cat.id === activeVoucher ? s.active : ''}`}
-                  onClick={() => setActiveVoucher(cat.id)}
-                >
-                  <Icon icon={cat.icon} width="14" height="14" />
-                  {cat.label}
-                </button>
-              ))}
+            <div className={s.heading}>
+              <h2><PopularIcon /> Game Populer</h2>
+              <Link to="/#catalog">Lihat semua <ArrowRight size={17} /></Link>
             </div>
-
-            <motion.div
-              className={s.voucherGrid}
-              key={currentVoucher.id}
-              initial="hidden"
-              animate="visible"
-              variants={staggerParent}
-            >
-              {currentVoucher.items.map(item => (
-                <motion.div key={item.id} className={s.voucherCard} variants={fadeUp}>
-                  <span className={s.voucherIcon}>
-                    <Icon icon={item.icon} width="22" height="22" />
-                  </span>
-                  <div className={s.voucherBody}>
-                    <p className={s.voucherTitle}>{item.title}</p>
-                    <p className={s.voucherPrice}>{item.price}</p>
-                  </div>
-                </motion.div>
-              ))}
-            </motion.div>
+            <div className={s.grid}>{popular.map(game => card(game, true))}</div>
           </section>
-
-          {/* ============ Payment showcase ============ */}
-          <section className={s.payShowcase}>
-            <div className={s.payShowcaseHead}>
-              <h3 className={s.payShowcaseTitle}>Dukungan 30+ Metode Pembayaran</h3>
-              <p className={s.payShowcaseSub}>QRIS, e-wallet, virtual account, kartu kredit & lainnya</p>
-            </div>
-            <div className={s.payTrack} aria-hidden="true">
-              <div className={s.payTrackInner}>
-                {paymentTrack.map((logo, i) => (
-                  <div key={`${logo.id}-${i}`} className={s.payLogo}>
-                    <img src={logo.img} alt={logo.name} loading="lazy" />
-                  </div>
-                ))}
-              </div>
-            </div>
-          </section>
-
-          {/* ============ News / promo ============ */}
-          <section className={s.section}>
-            <header className={s.sectionHeader}>
-              <div className={s.sectionTitleBlock}>
-                <span className={s.sectionEyebrow}>News & Promo</span>
-                <h2 className={s.sectionTitle}>Update Terbaru dari MG Store</h2>
-              </div>
-              <a className={s.sectionLink} href="#news">
-                Semua artikel
-                <Icon icon="ph:arrow-right-bold" width="14" height="14" />
-              </a>
-            </header>
-            <motion.div
-              className={s.newsGrid}
-              initial="hidden"
-              whileInView="visible"
-              viewport={{ once: true, amount: 0.15 }}
-              variants={staggerParent}
-            >
-              {newsItems.map(item => (
-                <motion.article key={item.id} className={s.newsCard} variants={fadeUp}>
-                  <div className={s.newsImage}>
-                    <img src={item.image} alt={item.title} loading="lazy" />
-                  </div>
-                  <div className={s.newsBody}>
-                    <div className={s.newsMeta}>
-                      <span className={s.newsCategory}>{item.category}</span>
-                      <span className={s.newsDate}>{item.date}</span>
-                    </div>
-                    <h3 className={s.newsTitle}>{item.title}</h3>
-                    <p className={s.newsExcerpt}>{item.excerpt}</p>
-                  </div>
-                </motion.article>
-              ))}
-            </motion.div>
-          </section>
-
-          {/* ============ FAQ ============ */}
-          <section className={s.section}>
-            <header className={s.sectionHeader}>
-              <div className={s.sectionTitleBlock}>
-                <span className={s.sectionEyebrow}>Help</span>
-                <h2 className={s.sectionTitle}>Pertanyaan yang Sering Ditanyakan</h2>
-              </div>
-            </header>
-            <div className={s.faqWrap}>
-              <Accordion defaultActiveKey="0" flush>
-                <Accordion.Item eventKey="0">
-                  <Accordion.Header>Berapa lama proses top up berlangsung?</Accordion.Header>
-                  <Accordion.Body>
-                    Sebagian besar transaksi diproses otomatis dan masuk ke akun game kamu kurang dari 60 detik
-                    setelah pembayaran berhasil. Untuk metode tertentu seperti minimarket, prosesnya mengikuti
-                    waktu konfirmasi gerai.
-                  </Accordion.Body>
-                </Accordion.Item>
-                <Accordion.Item eventKey="1">
-                  <Accordion.Header>Apakah aman top up melalui MG Store?</Accordion.Header>
-                  <Accordion.Body>
-                    Ya. Kami menggunakan enkripsi 256-bit dan bekerja sama langsung dengan publisher resmi,
-                    sehingga akun kamu tidak akan terkena banned. Semua pembayaran diproses melalui payment
-                    gateway tersertifikasi PCI-DSS.
-                  </Accordion.Body>
-                </Accordion.Item>
-                <Accordion.Item eventKey="2">
-                  <Accordion.Header>Metode pembayaran apa saja yang didukung?</Accordion.Header>
-                  <Accordion.Body>
-                    Kami mendukung lebih dari 30 metode: QRIS, GoPay, OVO, DANA, ShopeePay, virtual account
-                    semua bank, kartu kredit/debit, hingga pembayaran tunai di Alfamart dan Indomaret.
-                  </Accordion.Body>
-                </Accordion.Item>
-                <Accordion.Item eventKey="3">
-                  <Accordion.Header>Bagaimana jika diamond/UC tidak masuk ke akun?</Accordion.Header>
-                  <Accordion.Body>
-                    Hubungi customer service kami 24/7 melalui WhatsApp atau live chat. Setiap transaksi punya
-                    log sehingga kami bisa lacak status dan refund otomatis bila terjadi kegagalan.
-                  </Accordion.Body>
-                </Accordion.Item>
-                <Accordion.Item eventKey="4">
-                  <Accordion.Header>Apakah ada minimum atau maksimum pembelian?</Accordion.Header>
-                  <Accordion.Body>
-                    Minimum pembelian Rp 5.000 dan maksimum Rp 10.000.000 per transaksi. Untuk kebutuhan
-                    grosir/reseller silakan hubungi tim kami untuk skema khusus.
-                  </Accordion.Body>
-                </Accordion.Item>
-              </Accordion>
-            </div>
-          </section>
-
-          {/* ============ Final CTA ============ */}
-          <motion.section
-            className={s.ctaBanner}
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, amount: 0.3 }}
-            variants={fadeUp}
-          >
-            <div className={s.ctaContent}>
-              <div className={s.ctaText}>
-                <h2 className={s.ctaTitle}>Siap top up game favoritmu?</h2>
-                <p className={s.ctaSub}>
-                  Daftar sekarang dan dapatkan voucher diskon 10% untuk transaksi pertamamu.
-                </p>
-              </div>
-              <button
-                type="button"
-                className={s.ctaButton}
-                onClick={() => navigate('/login')}
-              >
-                <Icon icon="ph:rocket-launch-fill" width="18" height="18" />
-                Mulai Sekarang
-              </button>
-            </div>
-          </motion.section>
+        </>
+      )}
+      <Catalog favorites={favorites} query={query} card={card} />
+      {!query && <Vouchers />}
+      <section className={s.section} id="bantuan">
+        <div className={s.heading}><h2><CircleHelp /> Pusat Bantuan</h2></div>
+        <div className={s.faq}>
+          {questions.map(([title, answer]) => (
+            <details key={title}>
+              <summary>{title}<ChevronDown size={18} /></summary>
+              <p>{answer}</p>
+            </details>
+          ))}
         </div>
-      </main>
-      <Footer />
+      </section>
     </>
   );
 }
-
-export default HomePage;

@@ -1,188 +1,85 @@
-// =============================================================
-//  GamePopular — Ranked trending card
-// =============================================================
-
-.game_item {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-  padding: 1rem 1.1rem 1rem 1rem;
-  background: #ffffff;
-  border: 1px solid rgba(15, 15, 26, 0.07);
-  border-radius: 18px;
-  cursor: pointer;
-  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1),
-    border-color 0.3s ease, box-shadow 0.3s ease;
-  overflow: hidden;
-  box-shadow: 0 2px 12px rgba(15, 15, 26, 0.05);
-
-  &::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 3px;
-    height: 100%;
-    background: linear-gradient(180deg, #ff2d7b 0%, #b043ff 50%, #00b8d4 100%);
-    opacity: 0;
-    transform: scaleY(0);
-    transform-origin: top;
-    transition: opacity 0.3s ease, transform 0.35s cubic-bezier(0.4, 0, 0.2, 1);
-    border-radius: 0 2px 2px 0;
-  }
-
-  &:hover {
-    transform: translateY(-4px) translateX(2px);
-    border-color: rgba(255, 45, 123, 0.22);
-    box-shadow: 0 18px 36px rgba(15, 15, 26, 0.13),
-                0 0 0 1px rgba(255, 45, 123, 0.12);
-
-    &::before {
-      opacity: 1;
-      transform: scaleY(1);
-    }
-
-    .game_image {
-      transform: scale(1.08);
-    }
-
-    .game_icon {
-      box-shadow: 0 8px 24px rgba(255, 45, 123, 0.28);
-    }
-
-    .game_arrow {
-      opacity: 1;
-      transform: translateX(0);
-      color: #ff2d7b;
-    }
-  }
-}
-
-.top3 {
-  background: linear-gradient(135deg, #ffffff 0%, #fdf5ff 100%);
-  border-color: rgba(255, 45, 123, 0.13);
-}
-
-// =============================================================
-//  Rank number
-// =============================================================
-
-.game_rank {
-  font-family: 'Space Grotesk', sans-serif;
-  font-size: 1.75rem;
-  font-weight: 800;
-  line-height: 1;
-  min-width: 2.4rem;
-  text-align: center;
-  letter-spacing: -0.04em;
-  flex-shrink: 0;
-  background: linear-gradient(135deg, rgba(255,45,123,0.2) 0%, rgba(176,67,255,0.2) 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  transition: background 0.3s ease;
-}
-
-.top3 .game_rank {
-  background: linear-gradient(135deg, #ff2d7b 0%, #b043ff 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-}
-
-// =============================================================
-//  Icon
-// =============================================================
-
-.game_icon {
-  flex-shrink: 0;
-  width: 72px;
-  height: 72px;
-  border-radius: 16px;
-  overflow: hidden;
-  border: 1px solid rgba(15, 15, 26, 0.07);
-  box-shadow: 0 4px 14px rgba(15, 15, 26, 0.1);
-  transition: box-shadow 0.35s ease;
-}
-
-.game_image {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-// =============================================================
-//  Text
-// =============================================================
-
-.game_name {
-  flex: 1;
+.featured, .tile {
   min-width: 0;
-
-  h5 {
-    font-family: 'Space Grotesk', sans-serif;
-    color: #0f0f1a;
-    font-size: 0.95rem;
-    font-weight: 700;
-    letter-spacing: -0.01em;
-    margin: 0 0 0.3rem 0;
-    white-space: nowrap;
+  border-radius: 16px;
+  background: var(--surface);
+  position: relative;
+  transition: transform .2s, box-shadow .2s;
+  a {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
     overflow: hidden;
-    text-overflow: ellipsis;
   }
-
-  p {
-    font-family: 'DM Sans', sans-serif;
-    color: #5a5a72;
-    font-size: 0.77rem;
-    font-weight: 500;
-    margin: 0;
+  img {
+    width: 100%;
+    display: block;
+    aspect-ratio: 1;
+    object-fit: cover;
+    transition: transform .3s;
+  }
+  h3 {
+    font-size: clamp(14px, 1.17vw, 17px);
+    font-weight: 750;
+    line-height: 1.3;
+    letter-spacing: -.025em;
+  }
+  p { color: var(--muted); font-size: 12px; margin-top: 4px; }
+  button {
+    position: absolute;
+    z-index: 2;
+    top: 10px;
+    right: 10px;
+    display: grid;
+    place-items: center;
+    color: white;
+    background: #0b122589;
+    border: 1px solid #ffffff30;
+    border-radius: 50%;
+    backdrop-filter: blur(7px);
+    width: 33px;
+    height: 33px;
+    &::after { content: ''; position: absolute; inset: -5px; }
+    &[aria-pressed='true'] { color: #ff647f; background: #130b20db; }
+  }
+  @media (hover: hover) {
+    &:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 0 0 2px var(--accent), 0 10px 24px #0003;
+    }
+    a:hover img { transform: scale(1.04); }
+    button:hover { background: #101627e0; }
+  }
+}
+.featured {
+  aspect-ratio: .815;
+  a, a:hover { color: #fff; }
+  img { height: 100%; }
+  .details {
+    position: absolute;
+    inset: 0;
     display: flex;
-    align-items: center;
-    gap: 0.4rem;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    flex-direction: column;
+    justify-content: flex-end;
+    border-radius: inherit;
+    padding: 8%;
+    background: linear-gradient(0deg, #060b17fa, #070c1bcb 19%, #070c1b55 36%, transparent 55%);
+    box-shadow: inset 0 0 0 1px #ffffff17;
+    p { color: #c3ccdf; }
   }
+  a { position: relative; }
 }
-
-.hotBadge {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.2rem;
-  padding: 0.15rem 0.5rem;
-  background: linear-gradient(135deg, rgba(255, 45, 123, 0.1) 0%, rgba(176, 67, 255, 0.1) 100%);
-  border: 1px solid rgba(255, 45, 123, 0.22);
-  border-radius: 999px;
-  color: #ff2d7b;
-  font-size: 0.67rem;
-  font-weight: 700;
-  letter-spacing: 0.02em;
-  white-space: nowrap;
-  flex-shrink: 0;
+.tile {
+  border: 1px solid var(--edge);
+  a:hover { color: var(--ink); }
+  .details { padding: 13px; }
+  h3 { font-size: 15px; }
 }
-
-// =============================================================
-//  Arrow
-// =============================================================
-
-.game_arrow {
-  flex-shrink: 0;
-  color: rgba(15, 15, 26, 0.22);
-  opacity: 0.6;
-  transform: translateX(-5px);
-  transition: opacity 0.3s ease, transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), color 0.3s ease;
-}
-
-// =============================================================
-//  Responsive
-// =============================================================
-
-@media (max-width: 768px) {
-  .game_item  { padding: 0.85rem 0.9rem; }
-  .game_icon  { width: 58px; height: 58px; border-radius: 13px; }
-  .game_rank  { font-size: 1.5rem; min-width: 2rem; }
-  .game_name h5 { font-size: 0.88rem; }
+@media (max-width: 680px) {
+  .featured, .tile {
+    border-radius: 12px;
+    h3 { font-size: 14px; }
+    p { font-size: 11px; margin-top: 2px; }
+    button { top: 7px; right: 7px; width: 32px; height: 32px; }
+  }
+  .tile .details { padding: 10px; }
 }

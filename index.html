@@ -1,40 +1,41 @@
 <!doctype html>
-<html lang="en">
+<html lang="id">
   <head>
     <meta charset="UTF-8" />
-    <!-- <link rel="icon" type="image/svg+xml" href="/vite.svg" /> -->
-        <link rel="icon" href="mg-icon.ico" type="image/x-icon">
-
-
-    
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link
-  href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,600;1,700;1,800;1,900&family=Poppins:ital,wght@0,100;0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,500;1,700&family=Orbitron:wght@500;700;900&family=Exo+2:wght@600;700;800&family=Sora:wght@300;400;500;600&family=DM+Sans:wght@400;500;600&display=swap"
-  rel="stylesheet"
-/>
-
-<!-- FontAwesome -->
-<link
-  rel="stylesheet"
-  href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.9.0/css/all.min.css"
-/>
-<link
-rel="stylesheet"
-href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
-integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH"
-crossorigin="anonymous"
-/>
-  <link rel="stylesheet" href="./src/css/utilities.css">
-  <link rel="stylesheet" href="./src/css/bootstrap.css">
-  
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>MGSTORE TopUp </title>
+    <title>DGS Store | Top Up Game</title>
+    <meta name="theme-color" content="#071326" />
+    <link rel="icon" href="/dgs-icon.png" type="image/png" sizes="96x96" />
+    <link rel="apple-touch-icon" href="/dgs-icon.png" />
+    <link rel="preload" href="/dgs-store.webp" as="image" />
+    <!-- Legacy pages use these fonts. Storefront typography and icons are bundled locally. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,600;1,700;1,800;1,900&family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,500;1,700&family=Orbitron:wght@500;700;900&family=Exo+2:wght@600;700;800&family=Sora:wght@300;400;500;600&family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+      rel="stylesheet" media="print" onload="this.media='all'"
+    />
+    <link
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.9.0/css/all.min.css"
+      rel="stylesheet" media="print" onload="this.media='all'"
+    />
+    <link rel="stylesheet" href="/node_modules/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="/src/css/utilities.css" />
+    <link rel="stylesheet" href="/src/css/bootstrap.css" />
+    <link rel="stylesheet" href="/src/css/dgs.css" />
   </head>
   <body>
+    <div id="dgs-splash" role="status">
+      <div class="dgs-splash-logo">
+        <img src="/dgs-store.webp" alt="" width="320" height="320" />
+      </div>
+      <div class="dgs-progress" aria-hidden="true"></div>
+      <span>Memuat DGS Store</span>
+      <noscript>Aktifkan JavaScript untuk membuka toko.</noscript>
+    </div>
     <div id="backdrop-root"></div>
     <div id="overlay-root"></div>
-    <div id="root"></div>
+    <div id="root" inert></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

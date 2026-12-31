@@ -48,10 +48,7 @@
   &_close {
     width: var(--sidebar-collapsed-width);
 
-    .sidebar__logo img {
-      width: 40px;
-      height: 40px;
-    }
+    &:not(:hover) .storeName { display: none; }
 
     .sidebar__menu__item__txt,
     .tree__item__label,
@@ -84,7 +81,7 @@
 
 // Logo section
 .sidebar__logo {
-  padding: 1.5rem;
+  padding: 1rem .5rem;
   border-bottom: 1px solid var(--sidebar-border);
   display: flex;
   align-items: center;
@@ -94,14 +91,15 @@
   a {
     display: flex;
     align-items: center;
+    gap: 12px;
     text-decoration: none;
   }
 
-  img {
-    width: 60px;
-    height: 60px;
-    object-fit: contain;
-    transition: var(--transition-fast);
+  .storeName {
+    color: var(--sidebar-text);
+    font: 800 22px/1 'Plus Jakarta Sans Variable', system-ui, sans-serif;
+    letter-spacing: -.8px;
+    white-space: nowrap;
   }
 }
 

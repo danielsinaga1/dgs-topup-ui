@@ -1,0 +1,25 @@
+.page {
+  margin: 10vh auto;
+  text-align: center;
+  > svg { color: var(--accent); }
+  h1 {
+    font-size: clamp(25px, 3vw, 33px);
+    font-weight: 800;
+    letter-spacing: -.04em;
+    margin: 14px 0 10px;
+  }
+  p { color: var(--muted); }
+  a, a:hover {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 48px;
+    margin-top: 28px;
+    padding: 0 22px;
+    border-radius: 11px;
+    background: var(--action);
+    color: var(--action-text);
+    font-size: 14px;
+    font-weight: 800;
+  }
+}

@@ -1,6 +1,5 @@
 import React, { useState, useMemo } from "react";
 import { Icon } from "@iconify/react";
-import { useTranslation } from "react-i18next";
 import Card from "../UI/card/Card";
 import LineChart from "../chart/LineChart";
 import BarChart from "../chart/BarChart";
@@ -64,7 +63,6 @@ const formatCurrency = (n: number) =>
   new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", minimumFractionDigits: 0, notation: "compact" }).format(n);
 
 function Analytics() {
-  const { t } = useTranslation();
   const [period, setPeriod] = useState<Period>("monthly");
 
   const labels = period === "monthly" ? MONTHS : period === "weekly" ? WEEKS : DAYS;

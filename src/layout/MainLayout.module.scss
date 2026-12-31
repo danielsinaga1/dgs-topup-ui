@@ -1,51 +1,57 @@
-@use "../scss/abstracts/" as *;
-
-.container {
-  display: flex;
+.shell {
+  --side:244px; --pad:clamp(20px, 2.6vw, 48px); min-height:100vh;background:#f3f6fa;color:#19283e;
+  :is(a,button):focus-visible {outline:3px solid #19bacb;outline-offset:2px}
 }
-
-.main {
-  background-color: var(--bgc);
-  overflow-x: hidden;
-  flex-grow: 1;
-
-  &__content {
-    min-height: 100vh;
-    padding: 1.5rem 2.5rem 2rem 17rem;
-    transition: all 0.5s ease-in-out;
-    @include tablet {
-      padding: 1rem;
-    }
-    &.close_sidebar {
-      padding: 1.5rem 2.5rem 2rem 6rem;
-      @include tablet {
-        padding: 1rem;
-      }
-    }
-
-    @include tablet {
-      position: relative;
-      background-color: var(--bgc);
-      z-index: 100;
-    }
-
-    @include mobile {
-      padding: 1rem;
-    }
+.sidebar,.sidebar *,.top,.top * { font-family:'Plus Jakarta Sans Variable',sans-serif; }
+.sidebar,.top {
+  a,button {display:flex;align-items:center;gap:12px;cursor:pointer;text-decoration:none;color:inherit;background:none;font-size:14px;font-weight:600;}
+  button {justify-content:center;padding:0;}
+  svg {flex:none}
+}
+.sidebar {
+  width:var(--side);position:fixed;inset:0 auto 0 0;z-index:150;background:#0b1424;color:#acbbd2;display:flex;flex-direction:column;
+  nav {overflow:auto;flex:1;padding:4px 15px 22px;scrollbar-width:thin;scrollbar-color:#263349 transparent;}
+  nav h2 {color:#8494ae;font-size:10px;font-weight:800;letter-spacing:1.7px;text-transform:uppercase;margin:25px 15px 11px}
+  nav a {height:42px;margin:3px 0;padding:0 15px;border-radius:10px;font-size:13px;}
+  nav a:hover,.exit:hover {color:white;background:#16263e;}
+  nav a[aria-current] {color:#58e7ee;background:#103140;font-weight:750;}
+  .exit {height:63px;flex:none;border-top:1px solid #212e43;justify-content:flex-start;padding:0 30px;font-size:13px;color:#efb2b7}
+  [role=alert] {font-size:12px;padding:10px;color:#ffc4c4;}
+}
+.logo {height:80px;display:flex;align-items:center;justify-content:space-between;flex:none;padding:0 27px;border-bottom:1px solid #212e43;
+  a {color:white;font-size:23px;letter-spacing:-1px;font-weight:850;}
+  b {color:#f9cd7e;font-weight:inherit;}
+  button {display:none;}
+}
+.main {margin-left:var(--side);min-width:0;}
+.top {
+  display:flex;align-items:center;gap:13px;height:80px;padding:0 var(--pad);background:white;border-bottom:1px solid #e2e8f1;font-size:14px;color:#26364d;
+  .mobile {display:none}
+  .crumb {display:flex;align-items:center;gap:9px;color:#6a7990;border-left:1px solid #dde5ed;padding-left:18px;margin-left:4px;font-size:13px;}
+  .store {margin-left:auto;color:#3f526e;gap:8px;font-size:13px;}
+  .account {margin-left:8px;border-left:1px solid #e0e6ee;padding-left:22px;font-size:13px;font-weight:750;}
+  .account span {background:#d8f7f6;color:#126668;font-weight:800;border-radius:50%;width:39px;height:39px;display:grid;place-items:center;}
+  .account div {max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  small {display:block;color:#677892;font-size:11px;font-weight:500;margin-top:2px;}
+  a:hover,button:hover {color:#087d88;}
+}
+.content {padding:30px var(--pad) 42px;max-width:1720px;margin:auto;}
+.shade {display:none;}
+@media(min-width:981px) {
+  .shell[data-compact=true] {--side:82px;
+    .sidebar {a span:last-child, h2,.exit span {display:none} nav>div{margin-top:18px} a,.exit,.logo {justify-content:center;padding:0;}}
   }
 }
-
-html[dir="rtl"] {
-  .main__content {
-    padding: 1rem 17rem 1rem 2.5rem;
-    &.close_sidebar {
-      padding: 1rem 6rem 1rem 2rem;
-      @include tablet {
-        padding: 0.8rem 2rem 0.8rem 2rem;
-      }
-    }
-    @include tablet {
-      padding: 0.8rem 2rem;
-    }
-  }
+@media(max-width:980px) {
+  .main {margin:0;}
+  .sidebar {visibility:hidden;transform:translateX(-100%);}
+  .shell[data-open=true] .sidebar {visibility:visible;transform:none;}
+  .shade {display:block;position:fixed;inset:0;background:#06132494;z-index:149;}
+  .top {height:68px;.mobile{display:flex}.desktop,.crumb {display:none}}
+  .logo button {display:flex}
+}
+@media(max-width:600px) {
+  .shell {--pad:16px;}
+  .top {.account {padding:0;border:none;margin-left:4px;} .account div,.store span {display:none}}
+  .content {padding-top:22px;}
 }

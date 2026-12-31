@@ -1,11 +1,11 @@
 // data.js
-import cardML from "../assets/img/game-card/ml-card.png";
-import cardFF from "../assets/img/game-card/ff-card.jpg";
-import cardPUBG from "../assets/img/game-card/pubgm-card.png";
-import cardValorant from "../assets/img/game-card/valorant-card.png";
+import cardML from "../assets/img/game-card/ml-featured.webp";
+import cardFF from "../assets/img/game-card/ff-featured.webp";
+import cardPUBG from "../assets/img/game-card/pubgm-featured.webp";
+import cardValorant from "../assets/img/game-card/valorant-featured.webp";
 import cardGrowtopia from "../assets/img/game-card/growtopia-card.png";
-import cardHOK from "../assets/img/game-card/hok-card.jpg";
-import cardGenshin from "../assets/img/game-card/genshin-card.jpg";
+import cardHOK from "../assets/img/game-card/hok-featured.webp";
+import cardGenshin from "../assets/img/game-card/genshin-featured.webp";
 import cardFifa from "../assets/img/game-card/fcm-card.jpg";
 import cardAOV from "../assets/img/game-card/aov-card.jpg";
 import cardBloodstrike from "../assets/img/game-card/blookstrike-card.jpg";
@@ -62,6 +62,7 @@ import briva from "../assets/img/method-payment/bri-va.jpg";
 import mandiriva from "../assets/img/method-payment/mandiri-va.jpg";
 import bni from "../assets/img/method-payment/bni-va.jpg";
 import permatava from "../assets/img/method-payment/permata-va.jpg";
+import danamon from "../assets/img/method-payment/danamon.jpg";
 import dana from "../assets/img/method-payment/dana.jpg";
 import ovo from "../assets/img/method-payment/ovo.jpg";
 import gopay from "../assets/img/method-payment/gopay.jpg";
@@ -314,7 +315,7 @@ export const paymentMethods = [
         { id: 1, name: 'QRIS', img: qris},
         { id: 2, name: 'GO-PAY', img: gopay },
         { id: 3, name: 'OVO', img: ovo },
-        { id: 4, name: 'ShopeePay', img: 'https://digivospaces.b-cdn.net/UniPlay/Statics/e1aa4c998130254b6854ee8fbcf95ce8.' },
+        { id: 4, name: 'ShopeePay', img: '' },
         { id: 5, name: 'DANA', img: dana },
       // ... metode lainnya
     ],
@@ -329,7 +330,7 @@ export const paymentMethods = [
         { id: 3, name: 'MANDIRI VIRTUAL ACCOUNT', img: mandiriva },
         { id: 4, name: 'BNI VIRTUAL ACCOUNT', img: bni },
         { id: 5, name: 'PERMATA VIRTUAL ACCOUNT', img: permatava },
-        { id: 5, name: 'DANAMON VIRTUAL ACCOUNT', img: 'https://digivospaces.b-cdn.net/UniPlay/Statics/3aad4c1c3744d75fcf8af981ed7f11de.png' },
+        { id: 6, name: 'DANAMON VIRTUAL ACCOUNT', img: danamon },
       // ... metode lainnya
     ],
   },

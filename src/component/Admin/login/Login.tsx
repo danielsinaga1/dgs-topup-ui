@@ -1,391 +1,70 @@
-import React, { useState, useCallback, useEffect, useRef } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import { useTranslation } from 'react-i18next';
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import {
-  faEye,
-  faEyeSlash,
-  faUser,
-  faLock,
-  faGamepad,
-  faShieldAlt,
-  faRocket
-} from '@fortawesome/free-solid-svg-icons';
-import classes from './Login.module.scss';
+import { useState, FormEvent } from 'react';
+import { Link } from 'react-router-dom';
+import { ArrowLeft, ArrowRight, Eye, EyeOff, KeyRound, LockKeyhole, ShieldCheck, UserRound } from 'lucide-react';
 import { useLogin } from '../../../store/loginContext';
+import s from './Login.module.scss';
 
-interface LoginFormData {
-  username: string;
-  password: string;
-  rememberMe: boolean;
-}
+export default function LoginBox() {
+  const { login, checking, setupAvailable, unavailable } = useLogin();
+  const [show, setShow] = useState(false);
+  const [setup, setSetup] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
 
-const LoginBox: React.FC = () => {
-  const { login } = useLogin();
-  const { t } = useTranslation();
-  const navigate = useNavigate();
-
-  const [formData, setFormData] = useState<LoginFormData>({
-    username: '',
-    password: '',
-    rememberMe: false
-  });
-
-  const [showPassword, setShowPassword] = useState(false);
-  const [isLoading, setIsLoading] = useState(false);
-  const [errors, setErrors] = useState<Record<string, string>>({});
-
-  const canvasRef = useRef<HTMLCanvasElement | null>(null);
-
-  const DEMO_CREDENTIALS = { username: 'admin', password: 'Admin123!' };
-
-  const fillDemo = useCallback(() => {
-    setFormData(prev => ({ ...prev, username: DEMO_CREDENTIALS.username, password: DEMO_CREDENTIALS.password }));
-    setErrors({});
-  }, []);
-
-  const handleInputChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
-    const { name, value, type, checked } = e.target;
-    setFormData(prev => ({
-      ...prev,
-      [name]: type === 'checkbox' ? checked : value
-    }));
-
-    if (errors[name]) {
-      setErrors(prev => ({ ...prev, [name]: '' }));
-    }
-  }, [errors]);
-
-  const validateForm = (): boolean => {
-    const newErrors: Record<string, string> = {};
-
-    if (!formData.username.trim()) {
-      newErrors.username = t('usernameRequired', 'Username is required');
-    } else if (formData.username.length < 3) {
-      newErrors.username = t('usernameTooShort', 'Username must be at least 3 characters');
-    }
-
-    if (!formData.password) {
-      newErrors.password = t('passwordRequired', 'Password is required');
-    } else if (formData.password.length < 6) {
-      newErrors.password = t('passwordTooShort', 'Password must be at least 6 characters');
-    }
-
-    setErrors(newErrors);
-    return Object.keys(newErrors).length === 0;
-  };
-
-  const handleSubmit = useCallback(async (e: React.FormEvent) => {
+  async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-
-    if (!validateForm()) return;
-
-    setIsLoading(true);
-
+    const fields = new FormData(e.currentTarget);
+    setBusy(true);
+    setError('');
     try {
-      await login(formData.username, formData.password);
-      navigate('/admin');
-    } catch (error) {
-      console.error('Login error:', error);
-      setErrors({ general: t('loginFailed', 'Login failed. Please try again.') });
+      await login(String(fields.get('username')).trim(), String(fields.get('password')),
+        fields.has('remember'), setup ? String(fields.get('key')).trim() : undefined);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Gagal masuk. Silakan coba lagi.');
     } finally {
-      setIsLoading(false);
+      setBusy(false);
     }
-  }, [formData, navigate, t]);
+  }
 
-  // Particle background animation
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-
-    const COUNT = 60;
-    const COLORS = ['#00f5ff', '#ff00aa'];
-    type Particle = {
-      x: number; y: number; r: number;
-      vx: number; vy: number;
-      color: string; alpha: number; pulse: number;
-    };
-    let particles: Particle[] = [];
-    let rafId = 0;
-
-    const resize = () => {
-      const parent = canvas.parentElement;
-      if (!parent) return;
-      const rect = parent.getBoundingClientRect();
-      const dpr = window.devicePixelRatio || 1;
-      canvas.width = rect.width * dpr;
-      canvas.height = rect.height * dpr;
-      canvas.style.width = rect.width + 'px';
-      canvas.style.height = rect.height + 'px';
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    };
-
-    const init = () => {
-      const rect = canvas.getBoundingClientRect();
-      particles = [];
-      for (let i = 0; i < COUNT; i++) {
-        particles.push({
-          x: Math.random() * rect.width,
-          y: Math.random() * rect.height,
-          r: Math.random() * 2 + 0.5,
-          vx: (Math.random() - 0.5) * 0.3,
-          vy: (Math.random() - 0.5) * 0.3,
-          color: COLORS[Math.floor(Math.random() * COLORS.length)],
-          alpha: Math.random() * 0.5 + 0.2,
-          pulse: Math.random() * Math.PI * 2,
-        });
-      }
-    };
-
-    const draw = () => {
-      const rect = canvas.getBoundingClientRect();
-      ctx.clearRect(0, 0, rect.width, rect.height);
-
-      for (let i = 0; i < particles.length; i++) {
-        for (let j = i + 1; j < particles.length; j++) {
-          const dx = particles[i].x - particles[j].x;
-          const dy = particles[i].y - particles[j].y;
-          const dist = Math.sqrt(dx * dx + dy * dy);
-          if (dist < 120) {
-            ctx.beginPath();
-            ctx.strokeStyle = `rgba(0, 245, 255, ${0.08 * (1 - dist / 120)})`;
-            ctx.lineWidth = 0.6;
-            ctx.moveTo(particles[i].x, particles[i].y);
-            ctx.lineTo(particles[j].x, particles[j].y);
-            ctx.stroke();
-          }
-        }
-      }
-
-      particles.forEach(p => {
-        p.x += p.vx;
-        p.y += p.vy;
-        p.pulse += 0.02;
-        if (p.x < 0 || p.x > rect.width) p.vx *= -1;
-        if (p.y < 0 || p.y > rect.height) p.vy *= -1;
-
-        const pulseAlpha = p.alpha + Math.sin(p.pulse) * 0.15;
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-        ctx.fillStyle = p.color;
-        ctx.globalAlpha = pulseAlpha;
-        ctx.shadowColor = p.color;
-        ctx.shadowBlur = 12;
-        ctx.fill();
-        ctx.globalAlpha = 1;
-        ctx.shadowBlur = 0;
-      });
-
-      rafId = requestAnimationFrame(draw);
-    };
-
-    const onResize = () => { resize(); init(); };
-    window.addEventListener('resize', onResize);
-    resize();
-    init();
-    draw();
-
-    return () => {
-      window.removeEventListener('resize', onResize);
-      cancelAnimationFrame(rafId);
-    };
-  }, []);
-
-  return (
-    <div className={classes.container}>
-      {/* Left Side - Illustration */}
-      <div className={classes.leftSide}>
-        <canvas ref={canvasRef} className={classes.particles} />
-        <div className={classes.illustrationContainer}>
-          <div className={classes.heroContent}>
-            <div className={classes.eyebrow}>
-              <span className={classes.eyebrowDot} />
-              <span>Premium Gaming Hub</span>
-            </div>
-            <h1 className={classes.heroTitle}>
-              {t('welcomeBack', 'Welcome Back!')}
-            </h1>
-            <p className={classes.heroSubtitle}>
-              {t('heroDescription', 'Your gaming adventure continues here. Access thousands of games and exclusive top-up deals.')}
-            </p>
-
-            <div className={classes.features}>
-              <div className={classes.feature}>
-                <span className={classes.featureIconBox}>
-                  <FontAwesomeIcon icon={faGamepad} className={classes.featureIcon} />
-                </span>
-                <span>{t('instantTopup', 'Instant Top-up')}</span>
-              </div>
-              <div className={classes.feature}>
-                <span className={classes.featureIconBox}>
-                  <FontAwesomeIcon icon={faShieldAlt} className={classes.featureIcon} />
-                </span>
-                <span>{t('securePayment', 'Secure Payment')}</span>
-              </div>
-              <div className={classes.feature}>
-                <span className={classes.featureIconBox}>
-                  <FontAwesomeIcon icon={faRocket} className={classes.featureIcon} />
-                </span>
-                <span>{t('fastService', '24/7 Fast Service')}</span>
-              </div>
-            </div>
-          </div>
-
-          <div className={classes.gameIcons}>
-            <div className={classes.gameIcon}>🎮</div>
-            <div className={classes.gameIcon}>🏆</div>
-            <div className={classes.gameIcon}>💎</div>
-            <div className={classes.gameIcon}>🎯</div>
-          </div>
-        </div>
+  return <main className={s.page}>
+    <section className={s.art}>
+      <Link className={s.brand} to="/"><span className="dgs-emblem" aria-hidden="true"/><span>DGS <b>Store</b></span></Link>
+      <div className={s.caption}>
+        <span>Portal admin</span>
+        <h2>Kelola toko.<br/><em>Pantau transaksi.</em></h2>
       </div>
-
-      {/* Right Side - Login Form */}
-      <div className={classes.rightSide}>
-        <span className={classes.diagonalLine} aria-hidden="true" />
-        <div className={classes.loginBox}>
-          {/* Logo */}
-          <div className={classes.logoContainer}>
-            <div className={classes.logo} title="MG Store">
-              <span className={classes.logoMg}>MG</span>
-              <span className={classes.logoStore}>STORE</span>
-            </div>
-          </div>
-
-          {/* Title */}
-          <div className={classes.titleSection}>
-            <h3 className={classes.title}>{t('signIn', 'Sign In')}</h3>
-            <p className={classes.subtitle}>
-              {t('signInSubtitle', 'Enter your credentials to access your account')}
-            </p>
-          </div>
-
-          {/* Demo Credentials */}
-          <div className={classes.demoCard}>
-            <div className={classes.demoInfo}>
-              <span className={classes.demoLabel}>Demo Admin</span>
-              <span className={classes.demoCred}>{DEMO_CREDENTIALS.username} / {DEMO_CREDENTIALS.password}</span>
-            </div>
-            <button type="button" className={classes.demoBtn} onClick={fillDemo}>
-              Isi Otomatis
-            </button>
-          </div>
-
-          {/* Login Form */}
-          <form onSubmit={handleSubmit} className={classes.form}>
-            {errors.general && (
-              <div className={classes.errorMessage}>
-                {errors.general}
-              </div>
-            )}
-
-            {/* Username Field */}
-            <div className={classes.inputGroup}>
-              <label htmlFor="username" className={classes.label}>
-                {t('username', 'Username')}
-              </label>
-              <div className={classes.inputWrapper}>
-                <FontAwesomeIcon icon={faUser} className={classes.inputIcon} />
-                <input
-                  type="text"
-                  id="username"
-                  name="username"
-                  value={formData.username}
-                  onChange={handleInputChange}
-                  className={`${classes.input} ${errors.username ? classes.error : ''}`}
-                  placeholder={t('enterUsername', 'Enter your username')}
-                  autoComplete="username"
-                  required
-                />
-              </div>
-              {errors.username && (
-                <span className={classes.fieldError}>{errors.username}</span>
-              )}
-            </div>
-
-            {/* Password Field */}
-            <div className={classes.inputGroup}>
-              <label htmlFor="password" className={classes.label}>
-                {t('password', 'Password')}
-              </label>
-              <div className={classes.inputWrapper}>
-                <FontAwesomeIcon icon={faLock} className={classes.inputIcon} />
-                <input
-                  type={showPassword ? 'text' : 'password'}
-                  id="password"
-                  name="password"
-                  value={formData.password}
-                  onChange={handleInputChange}
-                  className={`${classes.input} ${errors.password ? classes.error : ''}`}
-                  placeholder={t('enterPassword', 'Enter your password')}
-                  autoComplete="current-password"
-                  required
-                />
-                <button
-                  type="button"
-                  className={classes.passwordToggle}
-                  onClick={() => setShowPassword(!showPassword)}
-                  aria-label={showPassword ? t('hidePassword', 'Hide password') : t('showPassword', 'Show password')}
-                >
-                  <FontAwesomeIcon icon={showPassword ? faEyeSlash : faEye} />
-                </button>
-              </div>
-              {errors.password && (
-                <span className={classes.fieldError}>{errors.password}</span>
-              )}
-            </div>
-
-            {/* Remember Me & Forgot Password */}
-            <div className={classes.formOptions}>
-              <label className={classes.checkboxWrapper}>
-                <input
-                  type="checkbox"
-                  name="rememberMe"
-                  checked={formData.rememberMe}
-                  onChange={handleInputChange}
-                  className={classes.checkbox}
-                />
-                <span className={classes.checkmark}></span>
-                <span className={classes.checkboxLabel}>
-                  {t('rememberMe', 'Remember me')}
-                </span>
-              </label>
-
-              <Link to="/forgot-password" className={classes.forgotPassword}>
-                {t('forgotPassword', 'Forgot password?')}
-              </Link>
-            </div>
-
-            {/* Submit Button */}
-            <button
-              type="submit"
-              className={`${classes.submitButton} ${isLoading ? classes.loading : ''}`}
-              disabled={isLoading}
-            >
-              {isLoading ? (
-                <>
-                  <div className={classes.spinner}></div>
-                  <span>{t('signingIn', 'Signing in...')}</span>
-                </>
-              ) : (
-                <span>{t('signIn', 'Sign In')}</span>
-              )}
-            </button>
-          </form>
-
-          {/* Sign Up Link */}
-          <div className={classes.signupLink}>
-            <span>{t('dontHaveAccount', "Don't have an account?")}</span>
-            <Link to="/register" className={classes.signupButton}>
-              {t('signUp', 'Sign Up')}
-            </Link>
-          </div>
+    </section>
+    <section className={s.panel}>
+      <Link className={s.back} to="/"><ArrowLeft size={17}/> Kembali ke toko</Link>
+      <form className={s.form} onSubmit={submit}>
+        <div className={s.kicker}><ShieldCheck size={17}/> Akses administrator</div>
+        <h1>{setup ? 'Buat admin pertama' : 'Selamat datang'}</h1>
+        <p>{setup ? 'Gunakan kode aktivasi DGS Store untuk membuat akun.' : 'Masuk untuk mengelola DGS Store.'}</p>
+        {setup && <><label htmlFor="key">Kode aktivasi</label>
+          <div className={s.field}><KeyRound size={19}/><input id="key" name="key" type="password" autoComplete="off" required placeholder="Masukkan kode aktivasi"/></div></>}
+        <label htmlFor="username">Nama pengguna</label>
+        <div className={s.field}><UserRound size={19}/>
+          <input id="username" name="username" autoComplete="username" required placeholder="Masukkan nama pengguna" autoCapitalize="none" spellCheck={false}/>
         </div>
-      </div>
-    </div>
-  );
-};
-
-export default LoginBox;
+        <label htmlFor="password">Kata sandi</label>
+        <div className={s.field}><LockKeyhole size={19}/>
+          <input id="password" name="password" required type={show ? 'text' : 'password'}
+            minLength={setup ? 12 : 1} autoComplete={setup ? 'new-password' : 'current-password'}
+            placeholder={setup ? 'Minimal 12 karakter' : 'Masukkan kata sandi'}/>
+          <button type="button" onClick={() => setShow(!show)} aria-label={show ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'}>
+            {show ? <EyeOff size={19}/> : <Eye size={19}/>}
+          </button>
+        </div>
+        <label className={s.remember}><input type="checkbox" name="remember"/> Ingat saya selama 7 hari</label>
+        {unavailable && !error && <div role="alert">Koneksi ke layanan terputus. <button type="button" onClick={() => location.reload()}>Coba lagi</button></div>}
+        {error && <div role="alert">{error}</div>}
+        <button className={s.submit} disabled={busy || checking}>
+          {checking ? 'Memeriksa sesi…' : busy ? 'Memproses…' : setup ? 'Buat akun dan masuk' : 'Masuk ke dashboard'} <ArrowRight size={19}/>
+        </button>
+        {setupAvailable && <button type="button" className={s.setup} disabled={busy} onClick={() => {setSetup(!setup); setShow(false); setError('');}}>
+          {setup ? 'Kembali ke login' : 'Buat admin pertama'}
+        </button>}
+      </form>
+    </section>
+  </main>;
+}

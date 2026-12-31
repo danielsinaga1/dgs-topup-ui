@@ -1,85 +1,56 @@
-import React, { memo } from 'react';
-import { Icon } from '@iconify/react';
-import styles from './GameBanner.module.scss';
-import gameBannerImage from '../assets/img/background-banner.jpg'; // Default background image
+import { useState, useRef } from 'react';
+import { Link } from 'react-router-dom';
+import { ArrowRight, ChevronLeft, ChevronRight, Zap } from 'lucide-react';
+import mobileLegends from '../assets/img/ml-feature.webp';
+import genshin from '../assets/img/genshin-feature.webp';
+import freeFire from '../assets/img/ff-feature.webp';
+import pubg from '../assets/img/pubgm-feature.webp';
+import { currency } from './catalog';
+import { gameData } from './data';
+import s from './GameBanner.module.scss';
 
-interface GameBannerProps {
-  gameLogo: string;
-  features: string[];
-  gameTitle: string;
-  publisher: string;
-  backgroundImage?: string;
+const slides = [
+  { id: 2, image: mobileLegends, unit: 'Diamond' },
+  { id: 3, image: freeFire, unit: 'Diamond' },
+  { id: 15, image: genshin, unit: 'Genesis Crystal' },
+  { id: 4, image: pubg, unit: 'UC' },
+].map(slide => ({ ...slide, game: gameData.find(game => game.id === slide.id)! }));
+
+export default function GameBanner() {
+  const [index, setIndex] = useState(0);
+  const start = useRef<number | null>(null);
+  const { image, unit, game } = slides[index];
+  const from = Math.min(...game.nominalOptions.map(item => item.price));
+  const move = (direction: number) => setIndex(i => (i + direction + slides.length) % slides.length);
+
+  return (
+    <section className={s.hero} aria-label="Pilihan DGS Store" aria-roledescription="karusel"
+      onTouchStart={e => { start.current = e.touches[0].clientX; }}
+      onTouchEnd={e => {
+        if (start.current === null) return;
+        const distance = e.changedTouches[0].clientX - start.current;
+        if (Math.abs(distance) > 50) move(distance < 0 ? 1 : -1);
+        start.current = null;
+      }}>
+      <img src={image} alt="" key={game.id} />
+      <div className={s.content} aria-live="polite" aria-atomic="true">
+        <span className={s.label}><Zap size={14} fill="currentColor" /> Pilihan DGS Store</span>
+        <h1 className={unit.length > 10 ? s.long : undefined}>Top Up {unit}<span>{game.name}</span></h1>
+        <p>Mulai dari <strong>{currency(from)}</strong></p>
+        <Link className={s.cta} to={'/game-detail/' + game.id}>
+          Top Up Sekarang <ArrowRight size={19} strokeWidth={2.5} />
+        </Link>
+      </div>
+      <div className={s.dots}>
+        {slides.map(({ game }, i) => (
+          <button key={game.id} type="button" aria-label={'Tampilkan ' + game.name}
+            aria-current={i === index} onClick={() => setIndex(i)} />
+        ))}
+      </div>
+      <div className={s.arrows}>
+        <button type="button" aria-label="Banner sebelumnya" onClick={() => move(-1)}><ChevronLeft size={20} /></button>
+        <button type="button" aria-label="Banner berikutnya" onClick={() => move(1)}><ChevronRight size={20} /></button>
+      </div>
+    </section>
+  );
 }
-
-const FEATURE_ICONS = [
-  { name: 'ph:lightning-fill', cls: 'lightning' },
-  { name: 'ph:shield-check-fill', cls: 'circle' },
-  { name: 'ph:check-circle-fill', cls: 'check' }
-] as const;
-
-const FeatureIcon = ({ index }: { index: number }) => {
-  const conf = FEATURE_ICONS[index] ?? FEATURE_ICONS[2];
-  const iconClassName = `${styles.feature_icon} ${styles[conf.cls]}`;
-
-  return (
-    <span className={iconClassName}>
-      <Icon icon={conf.name} width="14" height="14" />
-    </span>
-  );
-};
-
-const GameBanner: React.FC<GameBannerProps> = memo(({
-  gameLogo,
-  features,
-  gameTitle,
-  publisher,
-  backgroundImage,
-}) => {
-  const bgUrl = backgroundImage || gameBannerImage;
-
-  return (
-    <div className={styles.game_banner}>
-      {/* Banner Hero Section */}
-      <div className={styles.game_banner_hero}>
-        {/* Blurred cover-art backdrop (own layer so blur doesn't affect overlays) */}
-        <div
-          className={styles.hero_bg}
-          style={{ backgroundImage: `url(${bgUrl})` }}
-        />
-        <div className={styles.hero_content}>
-          <div className={styles.hero_text}></div>
-        </div>
-      </div>
-
-      {/* Game Info Section */}
-      <div className={styles.game_info_section}>
-        <div className={styles.game_logo_container}>
-          <img 
-            src={gameLogo} 
-            alt={gameTitle} 
-            className={styles.game_logo} 
-            loading="lazy"
-          />
-        </div>
-
-        <div className={styles.game_details}>
-          <h3 className={styles.game_title}>{gameTitle}</h3>
-          <p className={styles.game_publisher}>{publisher}</p>
-          
-          <div className={styles.game_features}>
-            {features.map((feature, index) => (
-              <div key={index} className={styles.feature_item}>
-                <FeatureIcon index={index} />
-                <span className={styles.feature_text}>{feature}</span>
-              </div>
-            ))}
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-});
-
-GameBanner.displayName = 'GameBanner';
-
-export default GameBanner;

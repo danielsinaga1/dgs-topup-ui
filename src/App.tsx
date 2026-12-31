@@ -1,11 +1,11 @@
-import React, { Suspense } from 'react';
+import React, { Suspense, useLayoutEffect } from 'react';
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
 
 import HomePage from './component/HomePage';
+import StoreLayout from './layout/StoreLayout';
 import GameDetail from './component/GameDetail';
 import MainLayout from './layout/MainLayout';
 import AuthLayout from './layout/AuthLayout';
-import LoadingSpinner from './component/Admin/UI/loadingSpinner/LoadingSpinner';
 import NominalOptions from './component/Admin/nominal-options/NominalOptions';
 import NominalOptionEdit from './component/Admin/nominal-options/NominalOptionEdit';
 
@@ -33,18 +33,49 @@ const RbacRoles = React.lazy(() => import('./component/Admin/rbac/Roles'));
 const RbacPermissions = React.lazy(() => import('./component/Admin/rbac/Permissions'));
 const RbacRolePermissionMatrix = React.lazy(() => import('./component/Admin/rbac/RolePermissionMatrix'));
 
+// Keep the HTML splash visible through the first React render and lazy route loads.
+function RouteReady() {
+  useLayoutEffect(() => {
+    const splash = document.getElementById('dgs-splash');
+    const root = document.getElementById('root');
+    if (!splash || !root) return;
+
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const delay = reducedMotion ? 0 : Math.max(0, 850 - performance.now());
+    const reveal = () => {
+      splash.classList.add('dgs-ready');
+      splash.setAttribute('aria-hidden', 'true');
+      root.inert = false;
+    };
+    const timer = delay ? window.setTimeout(reveal, delay) : undefined;
+    if (!delay) reveal();
+
+    return () => {
+      window.clearTimeout(timer);
+      splash.classList.remove('dgs-ready');
+      splash.removeAttribute('aria-hidden');
+      root.inert = true;
+    };
+  }, []);
+
+  return null;
+}
+
 function App() {
   return (
     <BrowserRouter>
-      <Suspense fallback={<LoadingSpinner />}>
+      <Suspense fallback={null}>
+        <RouteReady />
         <Routes>
           {/* Public Routes */}
-          <Route index element={<HomePage />} />
-          <Route path="/game-detail/:id" element={<GameDetail />} />
-          <Route path="/games" element={<CheckTransaction />} />
-          <Route path="/about" element={<Calculator />} />
+          <Route element={<StoreLayout />}>
+            <Route index element={<HomePage />} />
+            <Route path="/game-detail/:id" element={<GameDetail />} />
+            <Route path="/games" element={<CheckTransaction />} />
+            <Route path="/about" element={<Calculator />} />
+            <Route path="*" element={<NotFound />} />
+          </Route>
           <Route path="/login" element={<Login />} />
-          <Route path="*" element={<NotFound />} />
 
           {/* Protected Admin Routes */}
           <Route element={<AuthLayout />}>

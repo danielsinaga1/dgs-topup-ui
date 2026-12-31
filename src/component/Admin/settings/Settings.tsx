@@ -54,11 +54,11 @@ function Settings() {
   const logoInputRef = useRef<HTMLInputElement>(null);
 
   const [profile, setProfile] = useState<ProfileForm>({
-    fullName: "Daniel Sinaga",
-    email: "sinagadaniel012@gmail.com",
+    fullName: "Admin DGS Store",
+    email: "admin@example.com",
     phone: "+62 812 3456 7890",
     jobTitle: "Store Administrator",
-    bio: "Managing MGSTORE topup operations.",
+    bio: "Managing DGS Store top-up operations.",
     avatar: "",
   });
 
@@ -69,8 +69,8 @@ function Settings() {
   });
 
   const [store, setStore] = useState<StoreForm>({
-    storeName: "MGSTORE Topup",
-    contactEmail: "support@mgstore.id",
+    storeName: "DGS Store",
+    contactEmail: "support@dgsstore.id",
     contactPhone: "+62 21 1234 5678",
     address: "Jl. Sudirman No. 123, Jakarta Pusat, 10220",
     currency: "IDR",
@@ -361,11 +361,7 @@ function Settings() {
               <form onSubmit={saveStore} className={classes.form}>
                 <div className={classes.avatar_section}>
                   <div className={classes.logo_wrap}>
-                    {store.logo ? (
-                      <img src={store.logo} alt="logo" />
-                    ) : (
-                      <Icon icon="solar:shop-2-bold" width="36" />
-                    )}
+                    <img src={store.logo || '/dgs-store.webp'} alt={store.storeName} />
                   </div>
                   <div>
                     <input

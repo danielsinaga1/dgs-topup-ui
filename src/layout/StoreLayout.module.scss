@@ -1,0 +1,88 @@
+.store {
+  --base: #0a0e18;
+  --nav: #0d121f;
+  --surface: #141b2b;
+  --raised: #1b2437;
+  --edge: #263044;
+  --ink: #f5f7ff;
+  --muted: #a6b1c6;
+  --accent: #38e3e5;
+  --brand-gold: #f5c574;
+  --tint: #113038;
+  --action: #37e3e5;
+  --action-text: #061b24;
+  --warn: #ffb965;
+  --gutter: clamp(24px, 5.4vw, 100px);
+  --content: min(1240px, 100% - var(--gutter) * 2);
+  --bar: 76px;
+  color-scheme: dark;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  background: var(--base);
+  color: var(--ink);
+  font: 500 15px/1.55 'Plus Jakarta Sans Variable', system-ui, sans-serif;
+  text-align: left;
+
+  &[data-light='true'] {
+    --base: #f5f8fc;
+    --nav: #fff;
+    --surface: #fff;
+    --raised: #eaf0f7;
+    --edge: #d6dfeb;
+    --ink: #101929;
+    --muted: #526075;
+    --accent: #006f79;
+    --brand-gold: #8c570f;
+    --tint: #dcf7f6;
+    --warn: #9b5700;
+    color-scheme: light;
+  }
+
+  * { font-family: inherit; }
+  :where(h1, h2, h3, h4, p, ul, ol, dl, dd) { margin: 0; }
+  :where(button, input, select) { font: inherit; color: inherit; }
+  :where(button) { background: none; padding: 0; cursor: pointer; }
+  :where(a) { color: inherit; text-decoration: none; }
+  a:where(:hover) { text-decoration: none; color: inherit; }
+  :where(button, a, input, select, summary):focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: 3px;
+  }
+  :is(main, section, [id]) { scroll-margin-top: calc(var(--bar) + 20px); }
+  svg { flex: none; }
+  ::selection { background: #96fafa; color: #081522; }
+
+  @media (max-width: 760px) {
+    --gutter: 16px;
+    --bar: 64px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      transition: none !important;
+      animation: none !important;
+    }
+  }
+}
+
+.main {
+  width: var(--content);
+  margin: 0 auto;
+  flex: 1;
+  padding: 26px 0 64px;
+
+  @media (max-width: 760px) {
+    padding: 16px 0 40px;
+  }
+}
+
+.skip {
+  position: fixed;
+  left: 12px;
+  top: -100px;
+  padding: 10px 20px;
+  background: var(--surface);
+  z-index: 100;
+  &:focus { top: 12px; }
+}
